@@ -50,7 +50,7 @@ var map
 //   book::dying: 1 while the dying vignette pulses
 //   book::cover: 1 while the cover is shown
 //   book::cbtn: hovered cover button
-var book
+var bookState
     var reveal = 0
     var fade = 0
     var flash = 0
@@ -88,14 +88,14 @@ func resetGame
     map::hall = 0
     map::vault = 0
     map::lair = 0
-    book::reveal = 0
-    book::fade = 0
-    book::flash = 0
-    book::hover = 0
-    book::btn = 0
-    book::inv = 0
-    book::found = 0
-    book::dying = 0
+    bookState::reveal = 0
+    bookState::fade = 0
+    bookState::flash = 0
+    bookState::hover = 0
+    bookState::btn = 0
+    bookState::inv = 0
+    bookState::found = 0
+    bookState::dying = 0
     combat::foe = 0
     combat::foeHp = 3
     combat::heroRoll = 0
@@ -177,3 +177,4 @@ func fillStep
 
 func noop
     print "noop"
+

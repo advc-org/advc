@@ -2,6 +2,9 @@
 // Sprite canvases and torch flames measured on the paintings (PLAN.md 5.2); the
 // page files call these geo_<scene> funcs after showing their picture.
 
+import actors
+import state
+import overlays
 anim flicker_throne0
     duration 1
         image 0 0 0 throne_t0_0
@@ -213,7 +216,7 @@ ui minimap modal=false
 
 ui mapView
     image overlay_bg pos=440,20
-    text mTitle pos=442,97 width=1450 align=center tint=0.95,0.75,0.4,1
+    text mTitle pos=442,97 width=1450 align=center tint=0.95,0.75,0.4,1.0
     image map_sheet pos=520,200
     if map::lair == 1 pos=907,209
         image map_lair
@@ -231,5 +234,6 @@ ui mapView
         image map_here
     if map::here == 4 pos=1120,320
         image map_here
-    text jHint pos=1480,97 tint=0.7,0.6,0.45,1
+    text jHint pos=1480,97 tint=0.7,0.6,0.45,1.0
+
 

@@ -1,6 +1,10 @@
 // Evenings at home (Mom calls the first time and sends $5) and the end of
 // every day.
 
+import actors
+import state
+import planner
+import vn
 str hom1a
     en "Kai! You never call. Are you eating? Are you sleeping?"
 str hom2a
@@ -25,25 +29,25 @@ str ngt5a
 
 ui sHome modal=false
     if dlg::line == 1
-        text hom1a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text hom1a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 2
-        text hom2a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text hom2a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 3
-        text hom3a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text hom3a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 4
-        text hom4a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text hom4a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 5
-        text hom5a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text hom5a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 11
-        text ngt1a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text ngt1a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 12
-        text ngt2a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text ngt2a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 13
-        text ngt3a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text ngt3a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 14
-        text ngt4a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text ngt4a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 15
-        text ngt5a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text ngt5a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
 
 func homeOpen
     call fadeOut
@@ -106,3 +110,4 @@ func night
     end
     call fadeIn
     call next
+

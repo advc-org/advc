@@ -5,6 +5,16 @@
 // Afternoon: cafe, chores, library. Evening: cafe, library, home. The cafe
 // card is greyed out without $5.
 
+import actors
+import state
+import prologue
+import vn
+import cafe
+import chores
+import library
+import home
+import endings
+import college
 str planAfternoon
     en "Where to this afternoon?"
 str planEvening
@@ -42,43 +52,43 @@ str cardNoMoney
 ui card $art $artOn $artOff $title $fx $sub? $note? $go? modal=false
     if $go?
         button $art hover=$artOn click=$go
-        text $title pos=0,303 width=420 align=center size=40 outline=0 tint=0.956,0.855,0.716,1
-        text $fx pos=0,369 width=420 align=center size=34 outline=0 tint=0.905,0.672,0.305,1
-        text $sub??? pos=0,426 width=420 align=center size=26 font=nunito_semibold outline=0 tint=0.956,0.855,0.716,1
+        text $title pos=0,303 width=420 align=center size=40 outline=0.0 tint=0.956,0.855,0.716,1.0
+        text $fx pos=0,369 width=420 align=center size=34 outline=0.0 tint=0.905,0.672,0.305,1.0
+        text $sub??? pos=0,426 width=420 align=center size=26 font=nunito_semibold outline=0.0 tint=0.956,0.855,0.716,1.0
     if $go? == false
         image $artOff
-        text $title pos=0,303 width=420 align=center size=40 outline=0 tint=0.305,0.287,0.262,1
-        text $fx pos=0,369 width=420 align=center size=34 outline=0 tint=0.305,0.287,0.262,1
-        text $note??? pos=0,426 width=420 align=center size=26 font=nunito_semibold outline=0 tint=0.305,0.287,0.262,1
+        text $title pos=0,303 width=420 align=center size=40 outline=0.0 tint=0.305,0.287,0.262,1.0
+        text $fx pos=0,369 width=420 align=center size=34 outline=0.0 tint=0.305,0.287,0.262,1.0
+        text $note??? pos=0,426 width=420 align=center size=26 font=nunito_semibold outline=0.0 tint=0.305,0.287,0.262,1.0
 
 ui planner modal=false
     if vn::plan == 1
         image plan_plate pos=580,120
         if day::slot == 1 pos=580,141
-            text planAfternoon width=760 align=center size=40 outline=0 tint=0.956,0.855,0.716,1
+            text planAfternoon width=760 align=center size=40 outline=0.0 tint=0.956,0.855,0.716,1.0
         if day::slot == 2 pos=580,141
-            text planEvening width=760 align=center size=40 outline=0 tint=0.956,0.855,0.716,1
+            text planEvening width=760 align=center size=40 outline=0.0 tint=0.956,0.855,0.716,1.0
         if money::units == 0
-            $card art=card_cafe artOn=card_cafe_on artOff=card_cafe_off title=cardCafe fx=cardCafeFx sub=none note=cardNoMoney go=none pos=240,240
+            $card art=card_cafe artOn=card_cafe_on artOff=card_cafe_off title=cardCafe fx=cardCafeFx sub=$$none note=cardNoMoney go=$$none pos=240,240
         if money::units >= 1
-            $card art=card_cafe artOn=card_cafe_on artOff=card_cafe_off title=cardCafe fx=cardCafeFx sub=cardCafeSub note=none go=planCafe pos=240,240
+            $card art=card_cafe artOn=card_cafe_on artOff=card_cafe_off title=cardCafe fx=cardCafeFx sub=cardCafeSub note=$$none go=planCafe pos=240,240
         if day::slot == 1
-            $card art=card_chores artOn=card_chores_on artOff=card_chores_off title=cardChores fx=cardChoresFx sub=cardChoresSub note=none go=planChores pos=750,240
-            $card art=card_library artOn=card_library_on artOff=card_library_off title=cardLibrary fx=cardLibraryFx sub=cardLibrarySub note=none go=planLibrary pos=1260,240
+            $card art=card_chores artOn=card_chores_on artOff=card_chores_off title=cardChores fx=cardChoresFx sub=cardChoresSub note=$$none go=planChores pos=750,240
+            $card art=card_library artOn=card_library_on artOff=card_library_off title=cardLibrary fx=cardLibraryFx sub=cardLibrarySub note=$$none go=planLibrary pos=1260,240
         if day::slot == 2
-            $card art=card_library artOn=card_library_on artOff=card_library_off title=cardLibrary fx=cardLibraryFx sub=cardLibrarySub note=none go=planLibrary pos=750,240
-            $card art=card_home artOn=card_home_on artOff=card_home_off title=cardHome fx=cardHomeFx sub=cardHomeSub note=none go=planHome pos=1260,240
+            $card art=card_library artOn=card_library_on artOff=card_library_off title=cardLibrary fx=cardLibraryFx sub=cardLibrarySub note=$$none go=planLibrary pos=750,240
+            $card art=card_home artOn=card_home_on artOff=card_home_off title=cardHome fx=cardHomeFx sub=cardHomeSub note=$$none go=planHome pos=1260,240
 
-func planCafe
+func planCafe $1 $2
     dlg::pick = 1
     dlg::picked = 1
-func planChores
+func planChores $1 $2
     dlg::pick = 2
     dlg::picked = 1
-func planLibrary
+func planLibrary $1 $2
     dlg::pick = 3
     dlg::picked = 1
-func planHome
+func planHome $1 $2
     dlg::pick = 4
     dlg::picked = 1
 
@@ -154,3 +164,4 @@ func closeScenes
     ui::hide sEnd
     dlg::line = 0
     dlg::menu = 0
+

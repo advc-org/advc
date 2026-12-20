@@ -18,7 +18,10 @@
 // The starting kit fills the top row; clues fill the bottom row in the order
 // they are found (crime::clues picks the slot).
 
+import actors
 import detective
+import state
+import room
 
 // The bottom panel (y 352..480) as one non-modal `ui` block, in screen space,
 // drawn at the default `z` 9: VERBS (one `ui verbSlot` slot per verb — the
@@ -47,13 +50,13 @@ ui verbSlot $off $on $go $sel
         button $off hover=$on click=$go
 
 ui panel modal=false
-    image panel pos=0,352
+    image panel_img pos=0,352
     $verbSlot off=verb_walk_off on=verb_walk_on go=verbWalk sel=0 pos=12,376
     $verbSlot off=verb_look_off on=verb_look_on go=verbLook sel=1 pos=12,395
     $verbSlot off=verb_pick_off on=verb_pick_on go=verbPick sel=2 pos=12,414
     $verbSlot off=verb_talk_off on=verb_talk_on go=verbTalk sel=3 pos=12,433
     $verbSlot off=verb_pull_off on=verb_pull_on go=verbPull sel=4 pos=12,452
-    grid items=$inventoryItems cols=3 size=68,42 padding=6 pos=243,373
+    grid items=$$inventoryItems cols=3 size=68,42 padding=6 pos=243,373
         image $item.image hit=rect click=$item.callback
     if crime::clues >= 1 pos=534,446
         image clue_lamp_on
@@ -70,23 +73,23 @@ func evidencePanel
     // already be open from evidencePanel re-entry.
     ui::hide panel
     ui::show panel
-    actor portrait, pos 150 362, z 9.5, image 0 0 0 portrait, hud, enable
+    select portrait, pos 150 362, z 9.5, image 0 0 0 portrait_img, hud, enable
         mouse::area "image0"
-        mouse::click usePortrait
-    actor theEnd, pos 120 140, z 9.6, hud, enable, mouse::over false
+        mouse::click usePortrait button=$$left
+    select theEnd, pos 120 140, z 9.6, hud, enable, mouse::over false
     mouse::icon cursor cursor_hot 7 7
 
 // --- verbs: click=verbX sets crime::verb (selection); the button's hover=
 // --- lights the hovered one (the swap is the button's own hover tracking). ---
-func verbWalk
+func verbWalk $1 $2
     crime::verb = 0
-func verbLook
+func verbLook $1 $2
     crime::verb = 1
-func verbPick
+func verbPick $1 $2
     crime::verb = 2
-func verbTalk
+func verbTalk $1 $2
     crime::verb = 3
-func verbPull
+func verbPull $1 $2
     crime::verb = 4
 
 // --- portrait (the detective himself) ----------------------------------------
@@ -217,3 +220,6 @@ func addClue
     if crime::clues == 3
         crime::done = 1
     end
+
+actor theEnd
+

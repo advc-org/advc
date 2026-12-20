@@ -2,6 +2,11 @@
 // up from the passage.
 
 // --- #7 The Dungeon Gate ----------------------------------------------------------
+import actors
+import state
+import artgeo
+import book
+import passage
 str n7
     en "7"
 str t7
@@ -19,15 +24,15 @@ str c7a
 
 ui p7 modal=false
     $pageHead section=n7 title=t7
-    if book::reveal >= 2 pos=500,189
-        text p7a width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 6 pos=500,357
-        text p7d width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 10 pos=500,525
-        text p7g width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 14 pos=500,693
-        text p7j width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 99
+    if bookState::reveal >= 2 pos=500,189
+        text p7a width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 6 pos=500,357
+        text p7d width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 10 pos=500,525
+        text p7g width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 14 pos=500,693
+        text p7j width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 99
         $choicesBox
         if quest::skeleton == 0
             $choiceBar bar=choice_1 barOn=choice_1_on choice=c7a go=goDescend turn=turn23 pos=500,838
@@ -35,7 +40,7 @@ ui p7 modal=false
             $choiceBar bar=choice_1 barOn=choice_1_on choice=c7a go=goDescend turn=turn61 pos=500,838
 
 // The click: lock the mouse and run the page turn.
-func go7
+func go7 $1 $2
     mouse::active false
     start to7
 
@@ -51,13 +56,14 @@ func show7
     call geo_gate
     map::gate = 1
     map::here = 1
-    book::music = 2
-    ui::show p7 z=7
+    bookState::music = 2
+    ui::show p7 z=7.0
 
 // Down the stairs: to the skeleton (#23), or past its bones (#61).
-func goDescend
+func goDescend $1 $2
     mouse::active false
     switch quest::skeleton
         start to23
         start to61
     end
+

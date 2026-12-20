@@ -4,6 +4,10 @@
 //
 // Lines: chore k at k01..; the park with Luna at 311..
 
+import actors
+import state
+import planner
+import vn
 str cho101a
     en "The stairs, Kai. All three floors. Dust is the enemy."
 str cho102a
@@ -51,45 +55,45 @@ str cho503a
 
 ui sChore modal=false
     if dlg::line == 101
-        text cho101a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text cho101a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 102
-        text cho102a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text cho102a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 103
-        text cho103a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text cho103a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 104
-        text cho104a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text cho104a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 201
-        text cho201a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text cho201a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 202
-        text cho202a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text cho202a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 203
-        text cho203a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text cho203a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 301
-        text cho301a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text cho301a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 302
-        text cho302a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text cho302a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 311
-        text cho311a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text cho311a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 312
-        text cho312a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text cho312a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 313
-        text cho313a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text cho313a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 314
-        text cho314a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text cho314a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 315
-        text cho315a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text cho315a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 401
-        text cho401a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text cho401a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 402
-        text cho402a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text cho402a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 403
-        text cho403a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text cho403a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 501
-        text cho501a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text cho501a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 502
-        text cho502a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text cho502a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 503
-        text cho503a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text cho503a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
 
 func doChores
     call fadeOut
@@ -244,3 +248,4 @@ func choreShelf
     dlg::who = 0
     dlg::line = 503
     call next
+

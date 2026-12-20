@@ -12,6 +12,8 @@
 // `dlg::menu = k`, `call choose` and `switch dlg::pick`.
 
 // --- strings ---------------------------------------------------------------------
+import actors
+import state
 str blank
     en " "
 str nmKai
@@ -119,9 +121,9 @@ str tFail
 // The whole screen, under everything else: a click anywhere that no button
 // takes reads on.
 ui clicker modal=false
-    quad color=0,0,0,0 pos=0,0 size=1920,1080 click=advance
+    quad color=0.0,0.0,0.0,0.0 pos=0,0 size=1920,1080 click=advance
 
-func advance
+func advance $1 $2
     dlg::nextLine = 1
 
 // --- the dialogue box, the name plate, the quick menu ---------------------------------
@@ -132,13 +134,13 @@ ui dlgBox modal=false
             image plate
         switch dlg::who pos=222,743
             text blank
-            text nmKai tint=0.75,0.88,1,1
-            text nmLuna tint=1,0.55,0.45,1
-            text nmDaichi tint=1,0.82,0.4,1
-            text nmSato tint=0.85,0.75,1,1
-            text nmMom tint=0.7,1,0.75,1
-            text nmProf tint=0.9,0.9,0.85,1
-            text nmBarista tint=1,0.55,0.45,1
+            text nmKai tint=0.75,0.88,1.0,1.0
+            text nmLuna tint=1.0,0.55,0.45,1.0
+            text nmDaichi tint=1.0,0.82,0.4,1.0
+            text nmSato tint=0.85,0.75,1.0,1.0
+            text nmMom tint=0.7,1.0,0.75,1.0
+            text nmProf tint=0.9,0.9,0.85,1.0
+            text nmBarista tint=1.0,0.55,0.45,1.0
         if vn::ctc == 1 pos=1716,1000
             image ctc_0
         if vn::ctc == 2 pos=1716,1000
@@ -156,12 +158,12 @@ ui dlgBox modal=false
                 mouse_leave
                     vn::qhover = 0
         if vn::auto == 1 pos=1400,742
-            text qAuto width=120 align=center size=24 outline=0 tint=0.905,0.672,0.305,1
+            text qAuto width=120 align=center size=24 outline=0.0 tint=0.905,0.672,0.305,1.0
         if vn::auto != 1
             if vn::qhover == 1 pos=1400,742
-                text qAuto width=120 align=center size=24 outline=0 tint=1,0.402,0.305,1
+                text qAuto width=120 align=center size=24 outline=0.0 tint=1.0,0.402,0.305,1.0
             if vn::qhover != 1 pos=1400,742
-                text qAuto width=120 align=center size=24 outline=0 tint=0.956,0.855,0.716,1
+                text qAuto width=120 align=center size=24 outline=0.0 tint=0.956,0.855,0.716,1.0
         image pos=1520,736 hit=rect click=clickSkip
             source
                 switch vn::auto
@@ -175,12 +177,12 @@ ui dlgBox modal=false
                 mouse_leave
                     vn::qhover = 0
         if vn::auto == 2 pos=1520,742
-            text qSkip width=120 align=center size=24 outline=0 tint=0.905,0.672,0.305,1
+            text qSkip width=120 align=center size=24 outline=0.0 tint=0.905,0.672,0.305,1.0
         if vn::auto != 2
             if vn::qhover == 2 pos=1520,742
-                text qSkip width=120 align=center size=24 outline=0 tint=1,0.402,0.305,1
+                text qSkip width=120 align=center size=24 outline=0.0 tint=1.0,0.402,0.305,1.0
             if vn::qhover != 2 pos=1520,742
-                text qSkip width=120 align=center size=24 outline=0 tint=0.956,0.855,0.716,1
+                text qSkip width=120 align=center size=24 outline=0.0 tint=0.956,0.855,0.716,1.0
         image pos=1640,736 hit=rect click=clickHelp
             source
                 switch vn::qhover
@@ -192,26 +194,26 @@ ui dlgBox modal=false
                 mouse_leave
                     vn::qhover = 0
         if vn::qhover == 3 pos=1640,742
-            text qHelp width=120 align=center size=24 outline=0 tint=1,0.402,0.305,1
+            text qHelp width=120 align=center size=24 outline=0.0 tint=1.0,0.402,0.305,1.0
         if vn::qhover != 3 pos=1640,742
-            text qHelp width=120 align=center size=24 outline=0 tint=0.956,0.855,0.716,1
+            text qHelp width=120 align=center size=24 outline=0.0 tint=0.956,0.855,0.716,1.0
 
 // AUTO toggles reading on by itself; SKIP races to the next choice.
-func clickAuto
+func clickAuto $1 $2
     switch vn::auto
         vn::auto = 1
         vn::auto = 0
         vn::auto = 1
     end
     dlg::nextLine = 1
-func clickSkip
+func clickSkip $1 $2
     switch vn::auto
         vn::auto = 2
         vn::auto = 2
         vn::auto = 0
     end
     dlg::nextLine = 1
-func clickHelp
+func clickHelp $1 $2
     start helpFlow
 
 // --- next and choose -------------------------------------------------------------------------
@@ -320,13 +322,13 @@ ui choices modal=false
                         _
                             icon_cup
 
-func pick1
+func pick1 $1 $2
     dlg::pick = 1
     dlg::picked = 1
-func pick2
+func pick2 $1 $2
     dlg::pick = 2
     dlg::picked = 1
-func pick3
+func pick3 $1 $2
     dlg::pick = 3
     dlg::picked = 1
 
@@ -348,42 +350,42 @@ func choose
 // Day and time, money, Luna's hearts (once you have met her), study books.
 ui hudBar modal=false
     if vn::hudShown == 1
-        image hud pos=24,20
+        image hud_img pos=24,20
         switch day::n pos=38,38
-            text dSun width=90 align=center size=28 outline=0 tint=0.905,0.672,0.305,1
-            text dMon width=90 align=center size=28 outline=0 tint=0.905,0.672,0.305,1
-            text dTue width=90 align=center size=28 outline=0 tint=0.905,0.672,0.305,1
-            text dWed width=90 align=center size=28 outline=0 tint=0.905,0.672,0.305,1
-            text dThu width=90 align=center size=28 outline=0 tint=0.905,0.672,0.305,1
-            text dFri width=90 align=center size=28 outline=0 tint=0.905,0.672,0.305,1
-            text dSat width=90 align=center size=28 outline=0 tint=0.905,0.672,0.305,1
+            text dSun width=90 align=center size=28 outline=0.0 tint=0.905,0.672,0.305,1.0
+            text dMon width=90 align=center size=28 outline=0.0 tint=0.905,0.672,0.305,1.0
+            text dTue width=90 align=center size=28 outline=0.0 tint=0.905,0.672,0.305,1.0
+            text dWed width=90 align=center size=28 outline=0.0 tint=0.905,0.672,0.305,1.0
+            text dThu width=90 align=center size=28 outline=0.0 tint=0.905,0.672,0.305,1.0
+            text dFri width=90 align=center size=28 outline=0.0 tint=0.905,0.672,0.305,1.0
+            text dSat width=90 align=center size=28 outline=0.0 tint=0.905,0.672,0.305,1.0
         switch day::slot pos=134,39
-            text sMorning size=26 font=nunito_semibold outline=0 tint=0.956,0.855,0.716,1
-            text sAfternoon size=26 font=nunito_semibold outline=0 tint=0.956,0.855,0.716,1
-            text sEvening size=26 font=nunito_semibold outline=0 tint=0.956,0.855,0.716,1
-            text sNight size=26 font=nunito_semibold outline=0 tint=0.956,0.855,0.716,1
+            text sMorning size=26 font=nunito_semibold outline=0.0 tint=0.956,0.855,0.716,1.0
+            text sAfternoon size=26 font=nunito_semibold outline=0.0 tint=0.956,0.855,0.716,1.0
+            text sEvening size=26 font=nunito_semibold outline=0.0 tint=0.956,0.855,0.716,1.0
+            text sNight size=26 font=nunito_semibold outline=0.0 tint=0.956,0.855,0.716,1.0
         image coin pos=316,39
         switch money::units pos=360,35
-            text m0 tint=1,0.88,0.6,1
-            text m1 tint=1,0.88,0.6,1
-            text m2 tint=1,0.88,0.6,1
-            text m3 tint=1,0.88,0.6,1
-            text m4 tint=1,0.88,0.6,1
-            text m5 tint=1,0.88,0.6,1
-            text m6 tint=1,0.88,0.6,1
-            text m7 tint=1,0.88,0.6,1
-            text m8 tint=1,0.88,0.6,1
-            text m9 tint=1,0.88,0.6,1
-            text m10 tint=1,0.88,0.6,1
-            text m11 tint=1,0.88,0.6,1
-            text m12 tint=1,0.88,0.6,1
-            text m13 tint=1,0.88,0.6,1
-            text m14 tint=1,0.88,0.6,1
-            text m15 tint=1,0.88,0.6,1
-            text m16 tint=1,0.88,0.6,1
-            text m17 tint=1,0.88,0.6,1
-            text m18 tint=1,0.88,0.6,1
-            text m19 tint=1,0.88,0.6,1
+            text m0 tint=1.0,0.88,0.6,1.0
+            text m1 tint=1.0,0.88,0.6,1.0
+            text m2 tint=1.0,0.88,0.6,1.0
+            text m3 tint=1.0,0.88,0.6,1.0
+            text m4 tint=1.0,0.88,0.6,1.0
+            text m5 tint=1.0,0.88,0.6,1.0
+            text m6 tint=1.0,0.88,0.6,1.0
+            text m7 tint=1.0,0.88,0.6,1.0
+            text m8 tint=1.0,0.88,0.6,1.0
+            text m9 tint=1.0,0.88,0.6,1.0
+            text m10 tint=1.0,0.88,0.6,1.0
+            text m11 tint=1.0,0.88,0.6,1.0
+            text m12 tint=1.0,0.88,0.6,1.0
+            text m13 tint=1.0,0.88,0.6,1.0
+            text m14 tint=1.0,0.88,0.6,1.0
+            text m15 tint=1.0,0.88,0.6,1.0
+            text m16 tint=1.0,0.88,0.6,1.0
+            text m17 tint=1.0,0.88,0.6,1.0
+            text m18 tint=1.0,0.88,0.6,1.0
+            text m19 tint=1.0,0.88,0.6,1.0
         if luna::met == 1
             image heart_empty pos=452,40
             image heart_empty pos=488,40
@@ -416,28 +418,28 @@ ui hudBar modal=false
 ui toastBox modal=false
     if vn::toast == 1 pos=1530,24
         image toast_gold
-        text tMoney15 pos=0,19 width=360 align=center size=38 outline=0 tint=0.905,0.672,0.305,1
+        text tMoney15 pos=0,19 width=360 align=center size=38 outline=0.0 tint=0.905,0.672,0.305,1.0
     if vn::toast == 2 pos=1530,24
         image toast_gold
-        text tMoney5 pos=0,19 width=360 align=center size=38 outline=0 tint=0.905,0.672,0.305,1
+        text tMoney5 pos=0,19 width=360 align=center size=38 outline=0.0 tint=0.905,0.672,0.305,1.0
     if vn::toast == 3 pos=1530,24
         image toast_spend
-        text tSpend5 pos=0,19 width=360 align=center size=38 outline=0 tint=0.871,0.578,0.456,1
+        text tSpend5 pos=0,19 width=360 align=center size=38 outline=0.0 tint=0.871,0.578,0.456,1.0
     if vn::toast == 4 pos=1530,24
         image toast_spend
-        text tSpend20 pos=0,19 width=360 align=center size=38 outline=0 tint=0.871,0.578,0.456,1
+        text tSpend20 pos=0,19 width=360 align=center size=38 outline=0.0 tint=0.871,0.578,0.456,1.0
     if vn::toast == 5 pos=1530,24
         image toast_heart
-        text tHeart pos=50,19 width=310 align=center size=38 outline=0 tint=1,0.305,0.352,1
+        text tHeart pos=50,19 width=310 align=center size=38 outline=0.0 tint=1.0,0.305,0.352,1.0
     if vn::toast == 6 pos=1530,24
         image toast_study
-        text tStudy pos=0,19 width=360 align=center size=38 outline=0 tint=0.305,0.578,1,1
+        text tStudy pos=0,19 width=360 align=center size=38 outline=0.0 tint=0.305,0.578,1.0,1.0
     if vn::toast == 7 pos=1530,24
         image toast_pass
-        text tPass pos=0,19 width=360 align=center size=38 outline=0 tint=0.402,0.791,0.305,1
+        text tPass pos=0,19 width=360 align=center size=38 outline=0.0 tint=0.402,0.791,0.305,1.0
     if vn::toast == 8 pos=1530,24
         image toast_fail
-        text tFail pos=0,19 width=360 align=center size=38 outline=0 tint=1,0.305,0.262,1
+        text tFail pos=0,19 width=360 align=center size=38 outline=0.0 tint=1.0,0.305,0.262,1.0
 
 func showToast
     wait nothing 1600ms
@@ -496,7 +498,7 @@ ui fader modal=false
     if vn::fade == 3 pos=0,0 size=1920,1080
         quad color=0.03,0.02,0.04,0.85
     if vn::fade == 4 pos=0,0 size=1920,1080
-        quad color=0.03,0.02,0.04,1
+        quad color=0.03,0.02,0.04,1.0
 
 func fadeOut
     mouse::active false
@@ -527,25 +529,25 @@ func fadeIn
 // `prop` an object held up to the camera (the phone, the cup), `heartfx` the
 // heart pop.
 func vnActors
-    actor bg, pos 0 0, z 0, enable, mouse::over false
-    actor chr1, pos 330 50, z 2, enable, mouse::over false
-    actor chr2, pos 1060 600, z 2.5, enable, mouse::over false
-    actor prop, pos 770 120, z 2.6, enable, mouse::over false
-    actor heartfx, pos 600 36, z 5.5, enable, mouse::over false
+    select bg, pos 0 0, z 0.0, enable, mouse::over false
+    select chr1, pos 330 50, z 2.0, enable, mouse::over false
+    select chr2, pos 1060 600, z 2.5, enable, mouse::over false
+    select prop, pos 770 120, z 2.6, enable, mouse::over false
+    select heartfx, pos 600 36, z 5.5, enable, mouse::over false
 
 // Characters step in: dim to full colour.
 func popIn1
     select chr1
     tint 0.35 0.32 0.38
-    tint 1 1 1 260ms
+    tint 1.0 1.0 1.0 260ms
 func popIn2
     select chr2
     tint 0.35 0.32 0.38
-    tint 1 1 1 260ms
+    tint 1.0 1.0 1.0 260ms
 func popInProp
     select prop
     tint 0.35 0.32 0.38
-    tint 1 1 1 260ms
+    tint 1.0 1.0 1.0 260ms
 
 func clearChars
     select chr1
@@ -566,15 +568,15 @@ func boxOff
 
 // --- help ------------------------------------------------------------------------------------------------------
 ui helpUi
-    quad color=0,0,0,0.55 click=closeHelp
+    quad color=0.0,0.0,0.0,0.55 click=closeHelp
     image help pos=360,160 click=closeHelp
 
-func closeHelp
+func closeHelp $1 $2
     vn::help = 0
 
 func helpFlow
     vn::help = 1
-    ui::modal helpUi z=9
+    ui::modal helpUi z=9.0
     vn::help = 0
 
 // --- music ------------------------------------------------------------------------------------------------------
@@ -592,3 +594,5 @@ func musicLoop
         wait sound mus_sad 0.4
     end
     start musicLoop
+
+actor heartfx

@@ -16,6 +16,15 @@
 // prose cream 1,0.92,0.78; titles amber 1,0.72,0.35; danger red 1,0.38,0.3.
 
 // --- HUD labels and captions -----------------------------------------------
+import actors
+import state
+import overlays
+import throne
+import gate
+import death
+import passage
+import vault
+import lair
 str adventurer
     en "ADVENTURER"
 str stamina
@@ -104,18 +113,18 @@ str turn200
 // depend on game state (p7, p54, p88, p150) slots `choicesBox` + `choiceBar`
 // directly instead, one bar per state branch.
 ui pageHead $section $title modal=false
-    if book::reveal >= 1
-        text $section pos=1047,41 width=240 align=center tint=0.95,0.75,0.4,1
-        text $title pos=455,119 width=695 align=center outline=0 tint=0.13,0.011,0.005,1
+    if bookState::reveal >= 1
+        text $section pos=1047,41 width=240 align=center tint=0.95,0.75,0.4,1.0
+        text $title pos=455,119 width=695 align=center outline=0.0 tint=0.13,0.011,0.005,1.0
 
 ui choicesBox modal=false
     image choices_box pos=470,770
-    text whatDo pos=471,785 width=840 align=center tint=0.95,0.75,0.4,1
+    text whatDo pos=471,785 width=840 align=center tint=0.95,0.75,0.4,1.0
 
 ui choiceBar $bar $barOn $choice $go $turn? modal=false
     button $bar click=$go hover=$barOn
-        text $choice pos=100,19 tint=1,0.95,0.85,1
-        text $turn??? pos=565,19 tint=1,0.8,0.35,1
+        text $choice pos=100,19 tint=1.0,0.95,0.85,1.0
+        text $turn??? pos=565,19 tint=1.0,0.8,0.35,1.0
 
 ui choices $choice1 $go1 $turn1? $choice2? $go2? $turn2? $choice3? $go3? $turn3? modal=false
     $choicesBox
@@ -132,13 +141,13 @@ ui choices $choice1 $go1 $turn1? $choice2? $go2? $turn2? $choice3? $go3? $turn3?
 // vanish when used) and the caption of the hovered item.
 // (Comments cannot go inside a `ui` block: the parser stops there.)
 ui hudBar modal=false
-    text adventurer pos=22,215 width=400 align=center tint=0.95,0.75,0.4,1
-    text stamina pos=62,279 tint=1,0.92,0.78,1
+    text adventurer pos=22,215 width=400 align=center tint=0.95,0.75,0.4,1.0
+    text stamina pos=62,279 tint=1.0,0.92,0.78,1.0
     if hero::hp >= 10 pos=290,279
-        text hero::hp tint=1,0.92,0.78,1
+        text hero::hp tint=1.0,0.92,0.78,1.0
     if hero::hp < 10 pos=304,279
-        text hero::hp tint=1,0.92,0.78,1
-    text outOf pos=325,279 tint=1,0.92,0.78,1
+        text hero::hp tint=1.0,0.92,0.78,1.0
+    text outOf pos=325,279 tint=1.0,0.92,0.78,1.0
     image heart_empty pos=52,338
     image heart_empty pos=86,338
     image heart_empty pos=120,338
@@ -169,121 +178,121 @@ ui hudBar modal=false
         image heart_full
     if hero::hp >= 10 pos=358,338
         image heart_full
-    text skill pos=62,389 tint=1,0.92,0.78,1
-    text skillVal pos=355,389 tint=1,0.92,0.78,1
+    text skill pos=62,389 tint=1.0,0.92,0.78,1.0
+    text skillVal pos=355,389 tint=1.0,0.92,0.78,1.0
     button btn_journal pos=40,810 click=clickJournal hover=btn_journal_on
-        text journalLbl pos=110,21 tint=0.95,0.75,0.4,1
+        text journalLbl pos=110,21 tint=0.95,0.75,0.4,1.0
     button btn_map pos=40,896 click=clickMap hover=btn_map_on
-        text mapLbl pos=110,21 tint=0.95,0.75,0.4,1
+        text mapLbl pos=110,21 tint=0.95,0.75,0.4,1.0
     button btn_options pos=40,982 click=clickOptions hover=btn_options_on
-        text optionsLbl pos=110,21 tint=0.95,0.75,0.4,1
+        text optionsLbl pos=110,21 tint=0.95,0.75,0.4,1.0
     if map::here >= 1 pos=96,1349
-        text hereLbl tint=0.95,0.75,0.4,1
+        text hereLbl tint=0.95,0.75,0.4,1.0
     if map::here == 0 pos=66,1349
-        text castleLbl tint=0.95,0.75,0.4,1
-    text inventoryLbl pos=442,1119 width=1450 align=center tint=0.95,0.75,0.4,1
+        text castleLbl tint=0.95,0.75,0.4,1.0
+    text inventoryLbl pos=442,1119 width=1450 align=center tint=0.95,0.75,0.4,1.0
     image inv_sword pos=531,1191 hit=rect
         when
             mouse_enter
-                book::inv = 1
+                bookState::inv = 1
             mouse_leave
-                book::inv = 0
+                bookState::inv = 0
     image inv_shield pos=701,1191 hit=rect
         when
             mouse_enter
-                book::inv = 2
+                bookState::inv = 2
             mouse_leave
-                book::inv = 0
+                bookState::inv = 0
     image inv_torch pos=871,1191 hit=rect
         when
             mouse_enter
-                book::inv = 3
+                bookState::inv = 3
             mouse_leave
-                book::inv = 0
+                bookState::inv = 0
     if hero::key == 1 pos=1041,1191
         image inv_key hit=rect
             when
                 mouse_enter
-                    book::inv = 4
+                    bookState::inv = 4
                 mouse_leave
-                    book::inv = 0
+                    bookState::inv = 0
     if hero::potion == 1 pos=1211,1191
         image inv_potion hit=rect
             when
                 mouse_enter
-                    book::inv = 5
+                    bookState::inv = 5
                 mouse_leave
-                    book::inv = 0
+                    bookState::inv = 0
     if hero::relic == 1 pos=1381,1191
         image inv_relic hit=rect
             when
                 mouse_enter
-                    book::inv = 6
+                    bookState::inv = 6
                 mouse_leave
-                    book::inv = 0
-    switch book::inv pos=525,1349
-        text capHint tint=0.7,0.6,0.45,1
-        text capSword tint=1,0.92,0.78,1
-        text capShield tint=1,0.92,0.78,1
-        text capTorch tint=1,0.92,0.78,1
-        text capKey tint=1,0.92,0.78,1
-        text capPotion tint=1,0.92,0.78,1
-        text capRelic tint=1,0.92,0.78,1
+                    bookState::inv = 0
+    switch bookState::inv pos=525,1349
+        text capHint tint=0.7,0.6,0.45,1.0
+        text capSword tint=1.0,0.92,0.78,1.0
+        text capShield tint=1.0,0.92,0.78,1.0
+        text capTorch tint=1.0,0.92,0.78,1.0
+        text capKey tint=1.0,0.92,0.78,1.0
+        text capPotion tint=1.0,0.92,0.78,1.0
+        text capRelic tint=1.0,0.92,0.78,1.0
 
 // --- page fader, flash, item banner -------------------------------------------------
 // The fader darkens only the page (the HUD's text would show through anything
 // else: the engine draws every text above every image).
 ui fader modal=false
-    if book::fade == 1 pos=440,20 size=1450,1080
-        quad color=0,0,0,0.25
-    if book::fade == 2 pos=440,20 size=1450,1080
-        quad color=0,0,0,0.5
-    if book::fade == 3 pos=440,20 size=1450,1080
-        quad color=0,0,0,0.75
-    if book::fade == 4 pos=440,20 size=1450,1080
-        quad color=0.02,0.01,0,0.92
+    if bookState::fade == 1 pos=440,20 size=1450,1080
+        quad color=0.0,0.0,0.0,0.25
+    if bookState::fade == 2 pos=440,20 size=1450,1080
+        quad color=0.0,0.0,0.0,0.5
+    if bookState::fade == 3 pos=440,20 size=1450,1080
+        quad color=0.0,0.0,0.0,0.75
+    if bookState::fade == 4 pos=440,20 size=1450,1080
+        quad color=0.02,0.01,0.0,0.92
 
 ui flashInset modal=false
-    if book::flash == 1 pos=0,0 size=1920,1440
+    if bookState::flash == 1 pos=0,0 size=1920,1440
         quad color=0.75,0.04,0.02,0.12
-    if book::flash == 2 pos=0,0 size=1920,1440
-        quad color=1,0.85,0.4,0.07
+    if bookState::flash == 2 pos=0,0 size=1920,1440
+        quad color=1.0,0.85,0.4,0.07
 
 // Over the illustration (no prose there to show through the ribbon).
 ui banner modal=false
-    if book::found >= 1 pos=1176,330
-        image banner
-    if book::found == 1 pos=1405,403
-        text foundKey tint=1,0.88,0.55,1
-    if book::found == 2 pos=1406,403
-        text foundPotion tint=1,0.88,0.55,1
-    if book::found == 3 pos=1390,403
-        text foundRelic tint=1,0.88,0.55,1
+    if bookState::found >= 1 pos=1176,330
+        image banner_img
+    if bookState::found == 1 pos=1405,403
+        text foundKey tint=1.0,0.88,0.55,1.0
+    if bookState::found == 2 pos=1406,403
+        text foundPotion tint=1.0,0.88,0.55,1.0
+    if bookState::found == 3 pos=1390,403
+        text foundRelic tint=1.0,0.88,0.55,1.0
 
 // --- shared actors ---------------------------------------------------------------------
 // The illustration and its sprites are generic slots each page fills: `scene`
 // (the picture), `spr1`/`spr2` (characters, props), `flame1`/`flame2`
 // (torches), `glint` and `fx1` (effects). `closePages` empties them.
 func bookActors
-    actor book, pos 0 0, z 0, image 0 0 0 book_bg, enable, mouse::over false
-    actor scene, pos 1170 110, z 2, enable, mouse::over false
-    actor spr1, pos 1400 470, z 3, enable, mouse::over false
-    actor spr2, pos 1400 470, z 3.5, enable, mouse::over false
-    actor flame1, pos 0 0, z 4, enable, mouse::over false
-    actor flame2, pos 0 0, z 4, enable, mouse::over false
-    actor fx1, pos 0 0, z 4.5, enable, mouse::over false
-    actor glint, pos 0 0, z 4.6, enable, mouse::over false
-    actor rune, pos 70 490, z 5, image 0 0 0 rune_0, enable, mouse::over false
-    actor vig, pos 0 0, z 5.5, enable, mouse::over false
-    actor die1, pos 485 625, z 8, enable, mouse::over false
-    actor die2, pos 565 625, z 8, enable, mouse::over false
-    actor sparkle, pos 0 0, z 8, enable, mouse::over false
-    actor curl, pos 440 20, z 8.5, enable, mouse::over false
-    actor coverArt, pos 0 0, z 9, enable, mouse::over false
+    select book, pos 0 0, z 0.0, image 0 0 0 book_bg, enable, mouse::over false
+    select scene, pos 1170 110, z 2.0, enable, mouse::over false
+    select spr1, pos 1400 470, z 3.0, enable, mouse::over false
+    select spr2, pos 1400 470, z 3.5, enable, mouse::over false
+    select flame1, pos 0 0, z 4.0, enable, mouse::over false
+    select flame2, pos 0 0, z 4.0, enable, mouse::over false
+    select fx1, pos 0 0, z 4.5, enable, mouse::over false
+    select glint, pos 0 0, z 4.6, enable, mouse::over false
+    select rune, pos 70 490, z 5.0, image 0 0 0 rune_0, enable, mouse::over false
+    select vig, pos 0 0, z 5.5, enable, mouse::over false
+    select die1, pos 485 625, z 8.0, enable, mouse::over false
+    select die2, pos 565 625, z 8.0, enable, mouse::over false
+    select sparkle, pos 0 0, z 8.0, enable, mouse::over false
+    select curl, pos 440 20, z 8.5, enable, mouse::over false
+    select coverArt, pos 0 0, z 9.0, enable, mouse::over false
 
 func openHud
-    ui::show hudBar z=6
-    ui::show minimap z=6
+    ui::show hudBar z=6.0
+    ui::show minimap z=6.0
 
 func closeHud
     ui::hide hudBar
@@ -333,8 +342,8 @@ anim curlTurn
 
 func turnPage
     mouse::active false
-    book::hover = 0
-    book::reveal = 0
+    bookState::hover = 0
+    bookState::reveal = 0
     select die1
     noimage 0
     select die2
@@ -345,60 +354,60 @@ func turnPage
     call fadeOut
 
 func fadeOut
-    book::fade = 1
+    bookState::fade = 1
     wait nothing 60ms
-    book::fade = 2
+    bookState::fade = 2
     wait nothing 60ms
-    book::fade = 3
+    bookState::fade = 3
     wait nothing 60ms
-    book::fade = 4
+    bookState::fade = 4
     wait nothing 120ms
 
 func fadeIn
-    book::fade = 3
+    bookState::fade = 3
     wait nothing 60ms
-    book::fade = 2
+    bookState::fade = 2
     wait nothing 60ms
-    book::fade = 1
+    bookState::fade = 1
     wait nothing 60ms
-    book::fade = 0
+    bookState::fade = 0
 
 // Reveal 1 shows the section number and title; 2..14 are the steps of the
 // thirteen 42 px prose rows, and each paragraph (one wrapped `text`) appears at
 // the step of its first row; showChoices (99) shows the choices box and gives
 // control back.
 func revealText
-    book::reveal = 1
+    bookState::reveal = 1
     wait nothing 160ms
-    book::reveal = 2
+    bookState::reveal = 2
     wait nothing 70ms
-    book::reveal = 3
+    bookState::reveal = 3
     wait nothing 70ms
-    book::reveal = 4
+    bookState::reveal = 4
     wait nothing 70ms
-    book::reveal = 5
+    bookState::reveal = 5
     wait nothing 70ms
-    book::reveal = 6
+    bookState::reveal = 6
     wait nothing 70ms
-    book::reveal = 7
+    bookState::reveal = 7
     wait nothing 70ms
-    book::reveal = 8
+    bookState::reveal = 8
     wait nothing 70ms
-    book::reveal = 9
+    bookState::reveal = 9
     wait nothing 70ms
-    book::reveal = 10
+    bookState::reveal = 10
     wait nothing 70ms
-    book::reveal = 11
+    bookState::reveal = 11
     wait nothing 70ms
-    book::reveal = 12
+    bookState::reveal = 12
     wait nothing 70ms
-    book::reveal = 13
+    bookState::reveal = 13
     wait nothing 70ms
-    book::reveal = 14
+    bookState::reveal = 14
     wait nothing 200ms
 
 func showChoices
-    book::reveal = 99
+    bookState::reveal = 99
     mouse::active true
 
 // The standard ending of a page turn, for pages without a scripted event.
@@ -424,7 +433,7 @@ func closePages
     ui::hide p168
     ui::hide p200
     ui::hide combatInset
-    book::dying = 0
+    bookState::dying = 0
     combat::result = 0
     combat::heroRoll = 0
     combat::foeRoll = 0
@@ -476,25 +485,25 @@ func showFound
     select sparkle
     wait play sparkleAnim 1 0.5s
     wait nothing 0.4s
-    book::found = 0
+    bookState::found = 0
 
 func giveKey
     quest::keyFound = 1
-    book::found = 1
+    bookState::found = 1
     hero::key = 1
     select sparkle
     pos 1025 1175
     call showFound
 
 func givePotion
-    book::found = 2
+    bookState::found = 2
     hero::potion = 1
     select sparkle
     pos 1195 1175
     call showFound
 
 func giveRelic
-    book::found = 3
+    bookState::found = 3
     hero::relic = 1
     select sparkle
     pos 1365 1175
@@ -502,20 +511,20 @@ func giveRelic
 
 // --- flashes ----------------------------------------------------------------------------------
 func flashRed
-    book::flash = 1
+    bookState::flash = 1
     wait nothing 110ms
-    book::flash = 0
+    bookState::flash = 0
 
 func flashGold
-    book::flash = 2
+    bookState::flash = 2
     wait nothing 220ms
-    book::flash = 0
+    bookState::flash = 0
 
 // --- music ------------------------------------------------------------------------------------
 // One loop for the whole game: it reads book::music before each repeat, so a
 // new track starts when the current one ends (the engine cannot stop a sound).
 func musicLoop
-    switch book::music
+    switch bookState::music
         wait nothing 1s
         wait sound mus_title 0.35
         wait sound mus_dungeon 0.45
@@ -525,9 +534,15 @@ func musicLoop
     start musicLoop
 
 // --- sidebar buttons --------------------------------------------------------------------------
-func clickJournal
+func clickJournal $1 $2
     start journalFlow
-func clickMap
+func clickMap $1 $2
     start mapFlow
-func clickOptions
+func clickOptions $1 $2
     start optionsFlow
+
+actor book
+actor curl
+actor rune
+actor sparkle
+actor spr2

@@ -7,6 +7,10 @@
 //   or her number on the cup without the money.
 // Lines: visit k at k01.., the hello at 601..; menu k is visit k's choice.
 
+import actors
+import state
+import planner
+import vn
 str caf101a
     en "The door bell rings. Inside, the cafe smells of cinnamon and warm milk."
 str caf102a
@@ -169,150 +173,150 @@ str caf603a
 
 ui sCafe modal=false
     if dlg::line == 101
-        text caf101a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text caf101a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 102
-        text caf102a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf102a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 103
-        text caf103a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text caf103a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::menu == 1
         text c1a pos=1256,279 click=pick1
         text c1b pos=1256,399 click=pick2
         text c1c pos=1256,519 click=pick3
     if dlg::line == 111
-        text caf111a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf111a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 121
-        text caf121a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf121a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 122
-        text caf122a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf122a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 123
-        text caf123a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf123a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 131
-        text caf131a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf131a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 132
-        text caf132a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf132a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 141
-        text caf141a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf141a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 142
-        text caf142a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf142a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 143
-        text caf143a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf143a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 201
-        text caf201a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf201a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 202
-        text caf202a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf202a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 203
-        text caf203a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf203a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::menu == 2
         text c2a pos=1256,279 click=pick1
         text c2b pos=1256,399 click=pick2
         text c2c pos=1256,519 click=pick3
     if dlg::line == 211
-        text caf211a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf211a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 221
-        text caf221a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf221a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 222
-        text caf222a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf222a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 223
-        text caf223a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf223a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 224
-        text caf224a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf224a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 231
-        text caf231a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf231a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 232
-        text caf232a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf232a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 241
-        text caf241a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text caf241a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 301
-        text caf301a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text caf301a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 302
-        text caf302a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf302a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::menu == 3
         text c3a pos=1256,279 click=pick1
         text c3b pos=1256,399 click=pick2
         text c3c pos=1256,519 click=pick3
     if dlg::line == 311
-        text caf311a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf311a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 312
-        text caf312a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf312a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 313
-        text caf313a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text caf313a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 314
-        text caf314a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf314a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 321
-        text caf321a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf321a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 322
-        text caf322a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text caf322a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 323
-        text caf323a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf323a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 331
-        text caf331a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf331a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 332
-        text caf332a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf332a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 401
-        text caf401a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text caf401a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 402
-        text caf402a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf402a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 403
-        text caf403a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf403a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 404
-        text caf404a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf404a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::menu == 4
         text c4a pos=1256,279 click=pick1
         text c4b pos=1256,399 click=pick2
         text c4c pos=1256,519 click=pick3
     if dlg::line == 411
-        text caf411a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf411a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 412
-        text caf412a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf412a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 413
-        text caf413a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf413a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 421
-        text caf421a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf421a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 431
-        text caf431a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf431a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 441
-        text caf441a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text caf441a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 501
-        text caf501a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf501a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 502
-        text caf502a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf502a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::menu == 5
         text c5a pos=1256,279 click=pick1
         text c5b pos=1256,399 click=pick2
     if dlg::line == 511
-        text caf511a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf511a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 512
-        text caf512a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf512a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 513
-        text caf513a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text caf513a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 521
-        text caf521a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf521a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 522
-        text caf522a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf522a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 531
-        text caf531a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf531a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 532
-        text caf532a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf532a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 541
-        text caf541a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text caf541a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 542
-        text caf542a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf542a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 543
-        text caf543a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf543a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 544
-        text caf544a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text caf544a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 545
-        text caf545a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf545a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 551
-        text caf551a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf551a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 552
-        text caf552a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text caf552a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 601
-        text caf601a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf601a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 602
-        text caf602a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf602a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 603
-        text caf603a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text caf603a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
 
 // --- entering ---------------------------------------------------------------------------------
 // The cafe by day in the afternoon, lamplit in the evening (visit 4 is always
@@ -771,3 +775,4 @@ func afterRegular
     image 0 0 0 luna_neutral
     dlg::line = 603
     call next
+

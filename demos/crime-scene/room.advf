@@ -11,24 +11,13 @@
 //      `actionDone` resets the verb to WALK TO and unlocks the mouse.
 // Clicking empty floor walks there (engine walk map fallback).
 
+import actors
+import state
 import detective
 import officer
 import panel
 import voices
 import roomgeo
-
-// crime::talking is 1 while the officer conversation is open; the asked* flags
-// are the questions already asked (the officer's menu hides those).
-var crime
-    var verb = 0
-    var clues = 0
-    var trash = 0
-    var done = 0
-    var talking = 0
-    var askedWhat = 0
-    var askedWho = 0
-    var askedWitness = 0
-    var askedLocked = 0
 
 // --- scene setup -------------------------------------------------------
 // The room's actors (hotspots, props, trashFront / trashPaper for det_search)
@@ -36,20 +25,20 @@ var crime
 func crimeScene
     call roomActors
 
-    actor officer, pos 46 268, z 2
-        image 0 -36 -156 officer
-        talk::color cyan, talk::follow 0 -20
+    select officer, pos 46 268, z 2.0
+        image 0 -36 -156 officer_img
+        talk::color $$cyan, talk::follow 0 -20
         enable
         mouse::area "image0"
-        mouse::click useOfficer
+        mouse::click useOfficer button=$$left
         lipsync lips_officer
 
-    actor detective, pos 60 340, z 3, walkat officewalk walkDetective, pose poseDetective, mouse::over false
-        image 0 -36 -156 det_stand_e
-        talk::color white, talk::follow 0 -20
-        vel 100
+    select detective, pos 60 340, z 3.0, walkat officewalk walkDetective, pose poseDetective, mouse::over false
+        image 0 -36 -156 det_stand_e_img
+        talk::color $$white, talk::follow 0 -20
+        vel 100.0
         enable
-        inside officewalk depth scaleDetective
+        inside officewalk "depth" scaleDetective
         lipsync lips_detective
 
     // Both in the room's light: the officer in the door's, the detective in
@@ -196,13 +185,13 @@ anim shake_right
         image 0 0 0 drawers_right
 anim shake_cabinet
     duration 1
-        image 0 1 0 cabinet
+        image 0 1 0 cabinet_img
     duration 1
-        image 0 -1 0 cabinet
+        image 0 -1 0 cabinet_img
     duration 1
-        image 0 1 0 cabinet
+        image 0 1 0 cabinet_img
     duration 1
-        image 0 0 0 cabinet
+        image 0 0 0 cabinet_img
 
 func useDrawersL
     mouse::active false

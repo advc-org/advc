@@ -13,26 +13,27 @@
 // group changes, so NE->E->SE turns don't snap him back to the passing pose
 // (#11). The face/pose helpers reset it (they stopall as well).
 
-var detective
+import actors
+var detectiveState
     var facing = 4
     var walkanim = -1
 
 // --- standing poses ---------------------------------------------------
 anim det_stand_n
     duration 1
-        image 0 -36 -156 det_stand_n
+        image 0 -36 -156 det_stand_n_img
         noimage 1
 anim det_stand_e
     duration 1
-        image 0 -36 -156 det_stand_e
+        image 0 -36 -156 det_stand_e_img
         noimage 1
 anim det_stand_s
     duration 1
-        image 0 -36 -156 det_stand_s
+        image 0 -36 -156 det_stand_s_img
         noimage 1
 anim det_stand_w
     duration 1
-        image 0 -36 -156 det_stand_e flipx
+        image 0 -36 -156 det_stand_e_img $$flipx
         noimage 1
 
 // --- walk cycles (8 frames each) ----------------------------------------
@@ -92,22 +93,22 @@ anim det_walk_s
         image 0 -36 -156 det_walk_s_7
 anim det_walk_w
     duration 1
-        image 0 -36 -156 det_walk_e_0 flipx
+        image 0 -36 -156 det_walk_e_0 $$flipx
         noimage 1
     duration 1
-        image 0 -36 -156 det_walk_e_1 flipx
+        image 0 -36 -156 det_walk_e_1 $$flipx
     duration 1
-        image 0 -36 -156 det_walk_e_2 flipx
+        image 0 -36 -156 det_walk_e_2 $$flipx
     duration 1
-        image 0 -36 -156 det_walk_e_3 flipx
+        image 0 -36 -156 det_walk_e_3 $$flipx
     duration 1
-        image 0 -36 -156 det_walk_e_4 flipx
+        image 0 -36 -156 det_walk_e_4 $$flipx
     duration 1
-        image 0 -36 -156 det_walk_e_5 flipx
+        image 0 -36 -156 det_walk_e_5 $$flipx
     duration 1
-        image 0 -36 -156 det_walk_e_6 flipx
+        image 0 -36 -156 det_walk_e_6 $$flipx
     duration 1
-        image 0 -36 -156 det_walk_e_7 flipx
+        image 0 -36 -156 det_walk_e_7 $$flipx
 
 // --- interaction anims -------------------------------------------------
 // Reach over the desk for the papers (back view). The papers prop is hidden
@@ -126,7 +127,7 @@ anim det_take_papers
     duration 1
         image 0 -36 -156 det_reach_n_0
     duration 1
-        image 0 -36 -156 det_stand_n
+        image 0 -36 -156 det_stand_n_img
 
 // Crouch down and pick the syringe off the floor (facing east).
 anim det_take_needle
@@ -143,26 +144,26 @@ anim det_take_needle
     duration 1
         image 0 -36 -156 det_crouch_e_0
     duration 1
-        image 0 -36 -156 det_stand_e
+        image 0 -36 -156 det_stand_e_img
 
 // The west-facing twin (#6): the same crouch mirrored at draw time (the
-// east frames with flipx -- the pick-up spot is east of the syringe, so he
+// east frames with $$flipx -- the pick-up spot is east of the syringe, so he
 // bends down facing west without stepping over it).
 anim det_take_needle_w
     duration 1
-        image 0 -36 -156 det_crouch_e_0 flipx
+        image 0 -36 -156 det_crouch_e_0 $$flipx
         noimage 1
     duration 2
-        image 0 -36 -156 det_crouch_e_1 flipx
+        image 0 -36 -156 det_crouch_e_1 $$flipx
     duration 1
         select needle
         noimage 0
         select detective
-        image 0 -36 -156 det_crouch_e_1 flipx
+        image 0 -36 -156 det_crouch_e_1 $$flipx
     duration 1
-        image 0 -36 -156 det_crouch_e_0 flipx
+        image 0 -36 -156 det_crouch_e_0 $$flipx
     duration 1
-        image 0 -36 -156 det_stand_e flipx
+        image 0 -36 -156 det_stand_e_img $$flipx
 
 // Dig through the trash can (facing east, at walkto 536 292): bend, dig with
 // the hand inside the can (trashFront, the can's painted front, is drawn over
@@ -205,7 +206,7 @@ anim det_search
     duration 3
         image 0 -36 -156 det_search_4
     duration 1
-        image 0 -36 -156 det_stand_e
+        image 0 -36 -156 det_stand_e_img
 
 // Reach out and yank a drawer handle (back view, short).
 anim det_yank
@@ -213,36 +214,36 @@ anim det_yank
         image 0 -36 -156 det_reach_n_0
         noimage 1
     duration 2
-        image 0 -36 -156 det_stand_n
+        image 0 -36 -156 det_stand_n_img
     duration 1
         image 0 -36 -156 det_reach_n_0
     duration 1
-        image 0 -36 -156 det_stand_n
+        image 0 -36 -156 det_stand_n_img
 
 // --- facing helpers ------------------------------------------------------
 // Every helper stops all anims, so each one also resets walkanim (#11):
 // the next walk must restart its cycle from the new stand.
 func faceN
-    detective::facing = 0
-    detective::walkanim = -1
+    detectiveState::facing = 0
+    detectiveState::walkanim = -1
     select detective
     stopall
     play det_stand_n 1 0s
 func faceE
-    detective::facing = 2
-    detective::walkanim = -1
+    detectiveState::facing = 2
+    detectiveState::walkanim = -1
     select detective
     stopall
     play det_stand_e 1 0s
 func faceS
-    detective::facing = 4
-    detective::walkanim = -1
+    detectiveState::facing = 4
+    detectiveState::walkanim = -1
     select detective
     stopall
     play det_stand_s 1 0s
 func faceW
-    detective::facing = 6
-    detective::walkanim = -1
+    detectiveState::facing = 6
+    detectiveState::walkanim = -1
     select detective
     stopall
     play det_stand_w 1 0s
@@ -252,37 +253,37 @@ func faceW
 // inside the motion loop, so it only issues instant commands (no `call`) —
 // and on a fresh dispatch each turn, hence the scene var for the cycle
 // group (a `$` local would be re-created every turn).
-func walkDetective
+func walkDetective $1
     select detective
-    detective::facing = $1
-    if $1 == 0 && detective::walkanim != 0
-        detective::walkanim = 0
+    detectiveState::facing = $1
+    if $1 == 0 && detectiveState::walkanim != 0
+        detectiveState::walkanim = 0
         stopall
         play det_walk_n 999 0.8s
     end
-    if $1 >= 1 && $1 <= 3 && detective::walkanim != 1
-        detective::walkanim = 1
+    if $1 >= 1 && $1 <= 3 && detectiveState::walkanim != 1
+        detectiveState::walkanim = 1
         stopall
         play det_walk_e 999 0.8s
     end
-    if $1 == 4 && detective::walkanim != 2
-        detective::walkanim = 2
+    if $1 == 4 && detectiveState::walkanim != 2
+        detectiveState::walkanim = 2
         stopall
         play det_walk_s 999 0.8s
     end
-    if $1 >= 5 && $1 <= 7 && detective::walkanim != 3
-        detective::walkanim = 3
+    if $1 >= 5 && $1 <= 7 && detectiveState::walkanim != 3
+        detectiveState::walkanim = 3
         stopall
         play det_walk_w 999 0.8s
     end
 
 // Arrival pose bound by `pose poseDetective`: $1 = last step's direction.
 // Resets walkanim (#11): the next walk starts a fresh cycle.
-func poseDetective
+func poseDetective $1
     select detective
     stopall
-    detective::facing = $1
-    detective::walkanim = -1
+    detectiveState::facing = $1
+    detectiveState::walkanim = -1
     switch $1
         play det_stand_n 1 0s
         play det_stand_e 1 0s
@@ -297,7 +298,7 @@ func poseDetective
 // Depth scaling: `inside officewalk depth scaleDetective` calls this every
 // frame the detective is inside the rect, with $2 = 0..1 from back to front.
 // At the back (1.0) he is ~150 px tall: 85% of the door frame, twice the desk.
-func scaleDetective
+func scaleDetective $1 $2 $3 $4 $5
     $scale = 1 + ((1.15 - 1) * $2), scale $scale
 
 // Room light: `inside officewalk <zone> lightDetective` (roomgeo.advf's
@@ -305,14 +306,14 @@ func scaleDetective
 // the zone's colour (tools/light.py, measured on the painted room). Walking
 // into another zone fades him to its light; `tint` ignores the same colour
 // asked for again, so the fade runs to the end.
-func lightDetective
+func lightDetective $1 $2 $3 $4 $5
     tint $3 $4 $5 600ms
 
 // Lipsync: `lipsync lips_detective`. $1 = viseme class (0 closed, 1 round,
 // 2 teeth, 3 open, 4 L, 5 F/V, 6 CH). The mouth overlay follows the facing
 // (none from behind), and the panel portrait mouths along with him.
-func lips_detective
-    switch detective::facing
+func lips_detective $1
+    switch detectiveState::facing
         noimage 1
         switch $1
             image 1 -36 -156 det_mouth_e_0
@@ -355,34 +356,34 @@ func lips_detective
             image 1 -36 -156 det_mouth_s_0
         end
         switch $1
-            image 1 -36 -156 det_mouth_e_0 flipx
-            image 1 -36 -156 det_mouth_e_1 flipx
-            image 1 -36 -156 det_mouth_e_2 flipx
-            image 1 -36 -156 det_mouth_e_3 flipx
-            image 1 -36 -156 det_mouth_e_4 flipx
-            image 1 -36 -156 det_mouth_e_5 flipx
-            image 1 -36 -156 det_mouth_e_6 flipx
-            image 1 -36 -156 det_mouth_e_0 flipx
+            image 1 -36 -156 det_mouth_e_0 $$flipx
+            image 1 -36 -156 det_mouth_e_1 $$flipx
+            image 1 -36 -156 det_mouth_e_2 $$flipx
+            image 1 -36 -156 det_mouth_e_3 $$flipx
+            image 1 -36 -156 det_mouth_e_4 $$flipx
+            image 1 -36 -156 det_mouth_e_5 $$flipx
+            image 1 -36 -156 det_mouth_e_6 $$flipx
+            image 1 -36 -156 det_mouth_e_0 $$flipx
         end
         switch $1
-            image 1 -36 -156 det_mouth_e_0 flipx
-            image 1 -36 -156 det_mouth_e_1 flipx
-            image 1 -36 -156 det_mouth_e_2 flipx
-            image 1 -36 -156 det_mouth_e_3 flipx
-            image 1 -36 -156 det_mouth_e_4 flipx
-            image 1 -36 -156 det_mouth_e_5 flipx
-            image 1 -36 -156 det_mouth_e_6 flipx
-            image 1 -36 -156 det_mouth_e_0 flipx
+            image 1 -36 -156 det_mouth_e_0 $$flipx
+            image 1 -36 -156 det_mouth_e_1 $$flipx
+            image 1 -36 -156 det_mouth_e_2 $$flipx
+            image 1 -36 -156 det_mouth_e_3 $$flipx
+            image 1 -36 -156 det_mouth_e_4 $$flipx
+            image 1 -36 -156 det_mouth_e_5 $$flipx
+            image 1 -36 -156 det_mouth_e_6 $$flipx
+            image 1 -36 -156 det_mouth_e_0 $$flipx
         end
         switch $1
-            image 1 -36 -156 det_mouth_e_0 flipx
-            image 1 -36 -156 det_mouth_e_1 flipx
-            image 1 -36 -156 det_mouth_e_2 flipx
-            image 1 -36 -156 det_mouth_e_3 flipx
-            image 1 -36 -156 det_mouth_e_4 flipx
-            image 1 -36 -156 det_mouth_e_5 flipx
-            image 1 -36 -156 det_mouth_e_6 flipx
-            image 1 -36 -156 det_mouth_e_0 flipx
+            image 1 -36 -156 det_mouth_e_0 $$flipx
+            image 1 -36 -156 det_mouth_e_1 $$flipx
+            image 1 -36 -156 det_mouth_e_2 $$flipx
+            image 1 -36 -156 det_mouth_e_3 $$flipx
+            image 1 -36 -156 det_mouth_e_4 $$flipx
+            image 1 -36 -156 det_mouth_e_5 $$flipx
+            image 1 -36 -156 det_mouth_e_6 $$flipx
+            image 1 -36 -156 det_mouth_e_0 $$flipx
         end
     end
     select portrait
@@ -396,3 +397,11 @@ func lips_detective
         image 1 0 0 portrait_mouth_6
         image 1 0 0 portrait_mouth_0
     end
+
+actor deskPapers
+actor needle
+actor officer
+actor portrait
+actor trashFront
+actor trashPaper
+

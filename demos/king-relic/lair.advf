@@ -5,6 +5,11 @@
 // painting with it (on #168 dead and without the sword), its fire `fx1`
 // (artgeo.advf places them). The scripted exchanges are in combat.advf.
 
+import actors
+import state
+import artgeo
+import book
+import combat
 func lairScene
     select scene
     image 0 0 0 ill_lair
@@ -34,22 +39,22 @@ str c142b
 
 ui p142 modal=false
     $pageHead section=n142 title=t142
-    if book::reveal >= 2 pos=500,189
-        text p142a width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 6 pos=500,357
-        text p142e width=640 outline=0 tint=0.26,0.009,0.006,1
-    if book::reveal >= 7 pos=500,399
-        text p142f width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 9 pos=500,483
-        text p142g width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 12 pos=500,609
-        text p142i width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 99
-        $choices choice1=c142a go1=go150 turn1=turn150 choice2=c142b go2=go61 turn2=turn61 choice3=none go3=none turn3=none
+    if bookState::reveal >= 2 pos=500,189
+        text p142a width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 6 pos=500,357
+        text p142e width=640 outline=0.0 tint=0.26,0.009,0.006,1.0
+    if bookState::reveal >= 7 pos=500,399
+        text p142f width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 9 pos=500,483
+        text p142g width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 12 pos=500,609
+        text p142i width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 99
+        $choices choice1=c142a go1=go150 turn1=turn150 choice2=c142b go2=go61 turn2=turn61 choice3=$$none go3=$$none turn3=$$none
 
 // The click: lock the mouse and run the page turn; the roar as the dragon
 // stirs.
-func go142
+func go142 $1 $2
     mouse::active false
     start to142
 
@@ -67,8 +72,8 @@ func show142
     call dragonIdleLoop
     select glint
     play glintAnim 99999 2s
-    book::music = 3
-    ui::show p142 z=7
+    bookState::music = 3
+    ui::show p142 z=7.0
 
 // --- #150 Dragonfire ----------------------------------------------------------------------
 str n150
@@ -90,13 +95,13 @@ str c150c
 
 ui p150 modal=false
     $pageHead section=n150 title=t150
-    if book::reveal >= 2 pos=500,189
-        text p150a width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 7 pos=500,399
-        text p150e width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 9 pos=500,483
-        text p150g width=640 outline=0 tint=0.26,0.009,0.006,1
-    if book::reveal >= 99
+    if bookState::reveal >= 2 pos=500,189
+        text p150a width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 7 pos=500,399
+        text p150e width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 9 pos=500,483
+        text p150g width=640 outline=0.0 tint=0.26,0.009,0.006,1.0
+    if bookState::reveal >= 99
         $choicesBox
         if hero::potion == 1
             $choiceBar bar=choice_1 barOn=choice_1_on choice=c150a go=go160 turn=turn160 pos=500,838
@@ -108,7 +113,7 @@ ui p150 modal=false
 
 // The click: lock the mouse and run the page turn; the dragonfire strikes
 // while the page reveals.
-func go150
+func go150 $1 $2
     mouse::active false
     start to150
 
@@ -126,10 +131,10 @@ func show150
     call dragonIdleLoop
     combat::foe = 2
     combat::foeHp = 3
-    book::music = 3
-    ui::show p150 z=7
+    bookState::music = 3
+    ui::show p150 z=7.0
     ui::hide combatInset
-    ui::show combatInset z=7
+    ui::show combatInset z=7.0
 
 // --- #160 Strength Returns ---------------------------------------------------------------
 str n160
@@ -145,16 +150,16 @@ str c160a
 
 ui p160 modal=false
     $pageHead section=n160 title=t160
-    if book::reveal >= 2 pos=500,189
-        text p160a width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 7 pos=500,399
-        text p160e width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 99
-        $choices choice1=c160a go1=clickStrike turn1=turn168 choice2=none go2=none turn2=none choice3=none go3=none turn3=none
+    if bookState::reveal >= 2 pos=500,189
+        text p160a width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 7 pos=500,399
+        text p160e width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 99
+        $choices choice1=c160a go1=clickStrike turn1=turn168 choice2=$$none go2=$$none turn2=$$none choice3=$$none go3=$$none turn3=$$none
 
 // The click: lock the mouse and run the page turn; the potion is drunk
 // while the page reveals.
-func go160
+func go160 $1 $2
     mouse::active false
     start to160
 
@@ -172,10 +177,10 @@ func show160
     call dragonIdleLoop
     combat::foe = 2
     combat::foeHp = 3
-    book::music = 3
-    ui::show p160 z=7
+    bookState::music = 3
+    ui::show p160 z=7.0
     ui::hide combatInset
-    ui::show combatInset z=7
+    ui::show combatInset z=7.0
 
 // --- #168 The Dragon Falls -----------------------------------------------------------------
 // Reached from the killing blow (strikeHeart), not from a choice.
@@ -192,12 +197,12 @@ str c168a
 
 ui p168 modal=false
     $pageHead section=n168 title=t168
-    if book::reveal >= 2 pos=500,189
-        text p168a width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 7 pos=500,399
-        text p168e width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 99
-        $choices choice1=c168a go1=go200 turn1=turn200 choice2=none go2=none turn2=none choice3=none go3=none turn3=none
+    if bookState::reveal >= 2 pos=500,189
+        text p168a width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 7 pos=500,399
+        text p168e width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 99
+        $choices choice1=c168a go1=go200 turn1=turn200 choice2=$$none go2=$$none turn2=$$none choice3=$$none go3=$$none turn3=$$none
 
 // The page turn for this page: reached from the killing blow (strikeHeart
 // calls it), not from a choice; reaching it gives the relic.
@@ -223,5 +228,6 @@ func show168
     select flame2
     stopall
     noimage 0
-    book::music = 4
-    ui::show p168 z=7
+    bookState::music = 4
+    ui::show p168 z=7.0
+

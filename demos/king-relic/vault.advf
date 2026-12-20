@@ -5,6 +5,10 @@
 // The picture has the closed chest; the open chest is the `spr1` overlay cut
 // from the painting of it (artgeo.advf places it, the potion's glint and the
 // torch flicker).
+import actors
+import state
+import artgeo
+import book
 func vaultScene
     select scene
     image 0 0 0 ill_vault
@@ -30,15 +34,15 @@ str cReturn
 
 ui p88 modal=false
     $pageHead section=n88 title=t88
-    if book::reveal >= 2 pos=500,189
-        text p88a width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 6
+    if bookState::reveal >= 2 pos=500,189
+        text p88a width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 6
         if quest::chest == 0 pos=500,357
-            text p88d width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 6
+            text p88d width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 6
         if quest::chest == 1 pos=500,357
-            text p88d2 width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 99
+            text p88d2 width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 99
         $choicesBox
         if hero::key == 1
             $choiceBar bar=choice_1 barOn=choice_1_on choice=c88a go=go96 turn=turn96 pos=500,838
@@ -54,8 +58,8 @@ func show88
         nothing 0s
         call chestOpened
     end
-    book::music = 2
-    ui::show p88 z=7
+    bookState::music = 2
+    ui::show p88 z=7.0
 
 func chestOpened
     select spr1
@@ -71,7 +75,7 @@ anim chestOpening
         image 0 0 0 chest_open
 
 // The click: lock the mouse and run the page turn.
-func go88
+func go88 $1 $2
     mouse::active false
     start to88
 
@@ -97,20 +101,20 @@ str p96h
 
 ui p96 modal=false
     $pageHead section=n96 title=t96
-    if book::reveal >= 2 pos=500,189
-        text p96a width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 5 pos=500,315
-        text p96c width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 9 pos=500,483
-        text p96f width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 12 pos=500,609
-        text p96h width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 99
-        $choices choice1=cReturn go1=go61 turn1=turn61 choice2=none go2=none turn2=none choice3=none go3=none turn3=none
+    if bookState::reveal >= 2 pos=500,189
+        text p96a width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 5 pos=500,315
+        text p96c width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 9 pos=500,483
+        text p96f width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 12 pos=500,609
+        text p96h width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 99
+        $choices choice1=cReturn go1=go61 turn1=turn61 choice2=$$none go2=$$none turn2=$$none choice3=$$none go3=$$none turn3=$$none
 
 // The click: lock the mouse and run the page turn; the chest opens while
 // the page reveals, and the potion is given.
-func go96
+func go96 $1 $2
     mouse::active false
     start to96
 
@@ -125,8 +129,8 @@ func to96
 
 func show96
     call vaultScene
-    book::music = 2
-    ui::show p96 z=7
+    bookState::music = 2
+    ui::show p96 z=7.0
 
 func openChest
     sound sfx_key 0.7
@@ -140,3 +144,4 @@ func openChest
     select glint
     play glintAnim 99999 1.6s
     call givePotion
+

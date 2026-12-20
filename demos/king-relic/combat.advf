@@ -6,6 +6,10 @@
 // round picks one preset outcome at random (two hits in three against the
 // skeleton) and shows the matching dice faces and totals.
 
+import actors
+import state
+import book
+import lair
 str foeSkeleton
     en "SKELETON WARRIOR"
 str foeDragon
@@ -40,14 +44,14 @@ str r8
 // Inside the prose inset, below the prose (combat pages keep to 8 lines).
 //   box 460..1145 x 545..755: foe + STAMINA pips, dice + totals, result line
 ui combatInset modal=false
-    if book::reveal >= 1 pos=460,545
+    if bookState::reveal >= 1 pos=460,545
         image combat_box
-    if book::reveal >= 1
+    if bookState::reveal >= 1
         switch combat::foe pos=485,560
-            text foeSkeleton tint=1,0.38,0.3,1
-            text foeSkeleton tint=1,0.38,0.3,1
-            text foeDragon tint=1,0.38,0.3,1
-        text stamina pos=850,560 tint=0.95,0.75,0.4,1
+            text foeSkeleton tint=1.0,0.38,0.3,1.0
+            text foeSkeleton tint=1.0,0.38,0.3,1.0
+            text foeDragon tint=1.0,0.38,0.3,1.0
+        text stamina pos=850,560 tint=0.95,0.75,0.4,1.0
         image pip_off pos=1010,562
         image pip_off pos=1045,562
         image pip_off pos=1080,562
@@ -58,24 +62,24 @@ ui combatInset modal=false
         if combat::foeHp >= 3 pos=1080,562
             image pip_on
         if combat::heroRoll >= 1
-            text you pos=670,637 tint=1,0.92,0.78,1
-            text combat::heroRoll pos=765,637 tint=1,0.92,0.78,1
-            text vs pos=825,637 tint=0.7,0.6,0.45,1
+            text you pos=670,637 tint=1.0,0.92,0.78,1.0
+            text combat::heroRoll pos=765,637 tint=1.0,0.92,0.78,1.0
+            text vs pos=825,637 tint=0.7,0.6,0.45,1.0
             switch combat::foe pos=870,637
-                text foeShortSkel tint=1,0.92,0.78,1
-                text foeShortSkel tint=1,0.92,0.78,1
-                text foeShortDragon tint=1,0.92,0.78,1
-            text combat::foeRoll pos=1070,637 tint=1,0.92,0.78,1
+                text foeShortSkel tint=1.0,0.92,0.78,1.0
+                text foeShortSkel tint=1.0,0.92,0.78,1.0
+                text foeShortDragon tint=1.0,0.92,0.78,1.0
+            text combat::foeRoll pos=1070,637 tint=1.0,0.92,0.78,1.0
         switch combat::result pos=485,704
-            text r0 tint=0.7,0.6,0.45,1
-            text r1 tint=1,0.88,0.55,1
-            text r2 tint=1,0.38,0.3,1
-            text r3 tint=1,0.88,0.55,1
-            text r4 tint=1,0.88,0.55,1
-            text r5 tint=1,0.38,0.3,1
-            text r6 tint=1,0.38,0.3,1
-            text r7 tint=1,0.88,0.55,1
-            text r8 tint=1,0.88,0.55,1
+            text r0 tint=0.7,0.6,0.45,1.0
+            text r1 tint=1.0,0.88,0.55,1.0
+            text r2 tint=1.0,0.38,0.3,1.0
+            text r3 tint=1.0,0.88,0.55,1.0
+            text r4 tint=1.0,0.88,0.55,1.0
+            text r5 tint=1.0,0.38,0.3,1.0
+            text r6 tint=1.0,0.38,0.3,1.0
+            text r7 tint=1.0,0.88,0.55,1.0
+            text r8 tint=1.0,0.88,0.55,1.0
 
 // --- dice ------------------------------------------------------------------------
 anim tumbleAnim
@@ -181,12 +185,12 @@ func skelIdleLoop
     select spr1
     play skelIdle 99999 1.4s
 
-func clickAttack
+func clickAttack $1 $2
     mouse::active false
     start skeletonRound
 
 func skeletonRound
-    book::hover = 0
+    bookState::hover = 0
     combat::result = 0
     combat::heroRoll = 0
     wait random
@@ -293,7 +297,7 @@ func skeletonDies
     select spr1
     stopall
     wait play skelFallAnim 1 0.9s
-    book::music = 2
+    bookState::music = 2
 
 // --- the dragon (#150, #160) ----------------------------------------------------
 anim dragonIdle
@@ -346,7 +350,7 @@ func dragonFire
         call burn
     end
     call dragonIdleLoop
-    book::dying = 1
+    bookState::dying = 1
     select vig
     play vigPulse 99999 1.1s
     start heartLoop
@@ -361,7 +365,7 @@ func burn
     call drainToOne
 
 func heartLoop
-    switch book::dying
+    switch bookState::dying
         nothing 0s
         call heartBeat
     end
@@ -380,12 +384,12 @@ func drinkPotion
     call fillToFull
     combat::result = 8
 
-func clickStrike
+func clickStrike $1 $2
     mouse::active false
     start strikeHeart
 
 func strikeHeart
-    book::hover = 0
+    bookState::hover = 0
     call tumble
     call faces66
     combat::heroRoll = 20
@@ -411,3 +415,4 @@ func strikeHeart
     quest::dragon = 1
     wait nothing 1.2s
     call to168
+

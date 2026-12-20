@@ -6,10 +6,12 @@
 // are whole frames (transparent but for the face), drawn at `-36 -156` too.
 
 import detective
+import state
+import voices
 
 anim officer_blink
     duration 1
-        image 2 -36 -156 officer_blink
+        image 2 -36 -156 officer_blink_img
     duration 1
         noimage 2
 
@@ -24,7 +26,7 @@ func officerIdle
     wait play officer_blink 1 0.18s
     start officerIdle
 
-func lips_officer
+func lips_officer $1
     switch $1
         image 1 -36 -156 off_mouth_0
         image 1 -36 -156 off_mouth_1
@@ -60,9 +62,9 @@ str opBye
 // list over it. A `text $item.label` per option; the pick is the show's wake,
 // so the labels need no `click=` (hover_tint lights the hovered one).
 ui dooleyMenu
-    quad color=0,0,0,0.75 pos=0,270 size=640,210
-    grid items=$optionItems pos=20,280 size=600,34 cols=1 padding=4
-        text $item.label size=16 hover_tint=1,0.8,0.4,1
+    quad color=0.0,0.0,0.0,0.75 pos=0,270 size=640,210
+    grid items=$$optionItems pos=20,280 size=600,34 cols=1 padding=4
+        text $item.label size=16 hover_tint=1.0,0.8,0.4,1.0
 
 // The loop: show the menu, and while the player has not said goodbye keep
 // re-showing it (a pick's callback runs to completion before the parked
@@ -174,3 +176,4 @@ voice OffBye
     en v_OffBye "You got it, Detective. Holler if you need me."
     before
         select officer
+

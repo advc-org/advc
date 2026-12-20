@@ -4,6 +4,10 @@
 // Rows: pos y 827 / 877 / 927 from x 252. Narration is pale blue
 // (tint 0.78,0.86,1), speech cream (tint 1,0.96,0.9).
 
+import actors
+import state
+import vn
+import planner
 str pro1a
     en "Sunday evening. Two hours on the train from the countryside, one suitcase. Kaminato: a harbour city of steep streets, sea wind and a million lights."
 str pro2a
@@ -39,37 +43,37 @@ str pro16a
 
 ui sPro modal=false
     if dlg::line == 1
-        text pro1a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text pro1a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 2
-        text pro2a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text pro2a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 3
-        text pro3a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text pro3a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 4
-        text pro4a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text pro4a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 5
-        text pro5a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text pro5a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 6
-        text pro6a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text pro6a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 7
-        text pro7a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text pro7a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 8
-        text pro8a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text pro8a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 9
-        text pro9a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text pro9a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 10
-        text pro10a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text pro10a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 11
-        text pro11a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text pro11a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 12
-        text pro12a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text pro12a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 13
-        text pro13a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text pro13a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
     if dlg::line == 14
-        text pro14a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text pro14a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 15
-        text pro15a pos=252,827 width=1440 tint=0.78,0.86,1,1
+        text pro15a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0
     if dlg::line == 16
-        text pro16a pos=252,827 width=1440 tint=1,0.96,0.9,1
+        text pro16a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0
 
 func prologue
     call fadeOut
@@ -150,3 +154,4 @@ func prologue
     dlg::who = 1
     dlg::line = 16
     call next
+

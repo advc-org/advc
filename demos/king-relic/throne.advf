@@ -8,6 +8,11 @@
 // click: lock the mouse, the page turn and the reveal.
 
 // --- #1 The Summons --------------------------------------------------------------
+import actors
+import state
+import artgeo
+import book
+import cover
 str n1
     en "1"
 str t1
@@ -23,12 +28,12 @@ str c1b
 
 ui p1 modal=false
     $pageHead section=n1 title=t1
-    if book::reveal >= 2 pos=500,189
-        text p1a width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 11 pos=500,567
-        text p1i width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 99
-        $choices choice1=c1a go1=go7 turn1=turn7 choice2=c1b go2=go4 turn2=turn4 choice3=none go3=none turn3=none
+    if bookState::reveal >= 2 pos=500,189
+        text p1a width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 11 pos=500,567
+        text p1i width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 99
+        $choices choice1=c1a go1=go7 turn1=turn7 choice2=c1b go2=go4 turn2=turn4 choice3=$$none go3=$$none turn3=$$none
 // The painted torches flicker (positions and frames: artgeo.advf, tools/art.py).
 func throneTorches
     call geo_throne
@@ -49,8 +54,8 @@ func show1
     image 0 0 0 ill_throne
     call throneTorches
     map::here = 0
-    book::music = 1
-    ui::show p1 z=7
+    bookState::music = 1
+    ui::show p1 z=7.0
 
 // --- #4 The King's Counsel -------------------------------------------------------
 str n4
@@ -68,17 +73,17 @@ str c4a
 
 ui p4 modal=false
     $pageHead section=n4 title=t4
-    if book::reveal >= 2 pos=500,189
-        text p4a width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 8 pos=500,441
-        text p4f width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 11 pos=500,567
-        text p4h width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 99
-        $choices choice1=c4a go1=go7 turn1=turn7 choice2=none go2=none turn2=none choice3=none go3=none turn3=none
+    if bookState::reveal >= 2 pos=500,189
+        text p4a width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 8 pos=500,441
+        text p4f width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 11 pos=500,567
+        text p4h width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 99
+        $choices choice1=c4a go1=go7 turn1=turn7 choice2=$$none go2=$$none turn2=$$none choice3=$$none go3=$$none turn3=$$none
 
 // The click: lock the mouse and run the page turn.
-func go4
+func go4 $1 $2
     mouse::active false
     start to4
 
@@ -93,8 +98,8 @@ func show4
     image 0 0 0 ill_throne
     call throneTorches
     map::here = 0
-    book::music = 1
-    ui::show p4 z=7
+    bookState::music = 1
+    ui::show p4 z=7.0
 
 // --- #200 Arise, Sir Knight -------------------------------------------------------
 str n200
@@ -114,18 +119,18 @@ str c200a
 
 ui p200 modal=false
     $pageHead section=n200 title=t200
-    if book::reveal >= 2 pos=500,189
-        text p200a width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 5 pos=500,315
-        text p200c width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 8 pos=500,441
-        text p200e width=640 outline=0 tint=0.034,0.016,0.007,1
-    if book::reveal >= 11 pos=500,567
-        text p200g width=640 outline=0 tint=0.22,0.085,0.009,1
-    if book::reveal >= 99
-        $choices choice1=c200a go1=clickNewGame turn1=none choice2=none go2=none turn2=none choice3=none go3=none turn3=none
+    if bookState::reveal >= 2 pos=500,189
+        text p200a width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 5 pos=500,315
+        text p200c width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 8 pos=500,441
+        text p200e width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
+    if bookState::reveal >= 11 pos=500,567
+        text p200g width=640 outline=0.0 tint=0.22,0.085,0.009,1.0
+    if bookState::reveal >= 99
+        $choices choice1=c200a go1=clickNewGame turn1=$$none choice2=$$none go2=$$none turn2=$$none choice3=$$none go3=$$none turn3=$$none
 
-func go200
+func go200 $1 $2
     mouse::active false
     start to200
 
@@ -144,5 +149,6 @@ func show200
     call geo_knight
     map::here = 0
     quest::knight = 1
-    book::music = 4
-    ui::show p200 z=7
+    bookState::music = 4
+    ui::show p200 z=7.0
+

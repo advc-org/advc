@@ -22,8 +22,8 @@ default window 1920 1440
 
 // ESC pause menu: the screen dimmed under the engine's Save / Load / Exit.
 ui optionsMenu
-    quad color=0,0,0,0.45
-    grid items=$options cols=1 anchor=center padding=20
+    quad color=0.0,0.0,0.0,0.45
+    grid items=$$options cols=1 anchor=center padding=20
         text $item.label click=$item.callback
 
 func entry
@@ -36,3 +36,4 @@ func entry
     start musicLoop
     start runeGlow
     call showCover
+

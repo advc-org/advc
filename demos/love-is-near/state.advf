@@ -266,3 +266,4 @@ func nextDay
         day::n = 6
         day::n = 6
     end
+
