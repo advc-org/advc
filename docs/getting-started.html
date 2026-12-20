@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-a369f19e.js";
+            window.path_to_searchindex_js = "searchindex-b5e54cbf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-ac15305f.js"></script>
@@ -210,9 +210,11 @@ the <code>import</code> statements inside it. Open <code>main.advf</code> and wr
 there when the game runs. Build from inside the game folder:</p>
 <pre><code class="language-sh">$ cd my-game
 $ advc
-...
 built target/debug/my-game
 </code></pre>
+<p>The compiler is quiet: it prints warnings, errors and the <code>built</code> line. To watch
+the build step by step, with how long each took, set <code>ADVC_PROGRESS=1</code>
+(<code>ADVC_PROGRESS=1 advc</code>).</p>
 <p>Then play it:</p>
 <pre><code class="language-sh">$ ./target/debug/my-game
 hello, adventure

@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-a369f19e.js";
+            window.path_to_searchindex_js = "../searchindex-b5e54cbf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-ac15305f.js"></script>
@@ -210,7 +210,7 @@ character sprites, the dialogue box, card images) is assumed to be in
 is how “click anywhere to advance” is written:</p>
 <pre><code class="language-advc">// vn.advf
 ui clicker modal=false
-    quad color=0,0,0,0 pos=0,0 size=1920,1080 click=advance
+    quad color=0.0,0.0,0.0,0.0 pos=0,0 size=1920,1080 click=advance
 
 func advance
     dlg::next = 1
@@ -230,9 +230,9 @@ str c1b
 
 ui sCafe modal=false
     if dlg::line == 101
-        text caf101a pos=252,827 width=1440 tint=0.78,0.86,1,1   // narration, blue
+        text caf101a pos=252,827 width=1440 tint=0.78,0.86,1.0,1.0   // narration, blue
     if dlg::line == 102
-        text caf102a pos=252,827 width=1440 tint=1,0.96,0.9,1    // Luna, cream
+        text caf102a pos=252,827 width=1440 tint=1.0,0.96,0.9,1.0    // Luna, cream
     if dlg::menu == 1     // choice menus show clickable options on the right
         text c1b pos=1256,399 click=pick2
 </code></pre>
@@ -256,7 +256,7 @@ this one line is the pump under the whole genre.</p>
 <h2 id="the-planner"><a class="header" href="#the-planner">The planner</a></h2>
 <p>The planner shows your options as cards: <strong>Café</strong> (costs $5, +affection),
 <strong>Chores</strong> (+$15), <strong>Library</strong> (+study), <strong>Home</strong>. One reusable <code>card</code>
-component draws every card; <code>go=none</code> versions grey out when the option is
+component draws every card; <code>go=$$none</code> versions grey out when the option is
 unavailable.</p>
 <pre><code class="language-advc">// planner.advf
 // A planner card. An absent $go renders the "off" art and the $note line
@@ -264,19 +264,19 @@ unavailable.</p>
 ui card $art $artOn $artOff $title $fx $sub? $note? $go? modal=false
     if $go?
         button $art hover=$artOn click=$go
-        text $title pos=0,303 width=420 align=center size=40 outline=0
-        text $fx    pos=0,369 width=420 align=center size=34 outline=0
+        text $title pos=0,303 width=420 align=center size=40 outline=0.0
+        text $fx    pos=0,369 width=420 align=center size=34 outline=0.0
         text $sub??? pos=0,426 width=420 align=center size=26 font=nunito
 
     if $go? == false
         image $artOff
-        text $title pos=0,303 width=420 align=center size=40 outline=0
-            tint=0.305,0.287,0.262,1
+        text $title pos=0,303 width=420 align=center size=40 outline=0.0
+            tint=0.305,0.287,0.262,1.0
         text $note??? pos=0,426 width=420 align=center size=26
 </code></pre>
 <p>Inside, <code>if $go?</code> asks whether the parameter has a value; narrowing means the
 plain <code>$go</code> is usable as the click target. Two optional parameter marks do
-this work: <code>???</code> skips the whole element when the parameter is <code>none</code>, and a
+this work: <code>???</code> skips the whole element when the parameter is <code>$$none</code>, and a
 plain <code>$p</code> after the test is narrowed to a value.</p>
 <p>The planner block lists the cards. Since the player’s money and the day’s
 slot are variables, the card set composes itself from conditions:</p>
@@ -284,10 +284,10 @@ slot are variables, the card set composes itself from conditions:</p>
     if vn::plan == 1
         image plan_plate pos=580,120
         if day::slot == 1 pos=580,141
-            text planAfternoon width=760 align=center size=40 outline=0
+            text planAfternoon width=760 align=center size=40 outline=0.0
         if money::units == 0
             $card art=card_cafe artOn=card_cafe_on artOff=card_cafe_off
-                title=cardCafe fx=cardCafeFx sub=none note=cardNoMoney go=none
+                title=cardCafe fx=cardCafeFx sub=$$none note=cardNoMoney go=$$none
                 pos=240,240
         if money::units &gt;= 1
             $card art=card_cafe artOn=card_cafe_on artOff=card_cafe_off

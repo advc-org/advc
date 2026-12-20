@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-a369f19e.js";
+            window.path_to_searchindex_js = "../searchindex-b5e54cbf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-ac15305f.js"></script>
@@ -286,7 +286,7 @@ write <code>cmd</code>; the built-in declarations are always in effect.</p>
 </thead>
 <tbody>
 <tr><td>Integer</td><td><code>35</code>, <code>0</code>, <code>-4</code></td><td>Pixel positions, var values, loop counts</td></tr>
-<tr><td>Float</td><td><code>0.2</code>, <code>1.0</code>, <code>10</code></td><td><code>z</code> layers, volumes, tints, scales (an integer literal is accepted)</td></tr>
+<tr><td>Float</td><td><code>0.2</code>, <code>1.0</code>, <code>10.0</code></td><td><code>z</code> layers, volumes, tints, scales (always written with a <code>.</code>)</td></tr>
 <tr><td>Duration</td><td><code>1s</code>, <code>250ms</code>, <code>2min</code></td><td>Delays, fades, playback budgets</td></tr>
 <tr><td>String</td><td><code>"hello"</code></td><td>Quoted text (voice lines, captions)</td></tr>
 <tr><td>Bool</td><td><code>true</code>, <code>false</code></td><td><code>mouse::over</code>, hover tests</td></tr>
@@ -299,9 +299,13 @@ write <code>cmd</code>; the built-in declarations are always in effect.</p>
 <p>The command declarations type every argument, and the compiler checks each
 call site against them — a number where an image was declared is a compile
 error; so is a quoted string where the declaration wants the <em>name</em> of a
-declared text:</p>
-<pre><code class="language-text">error: `ui::show tplUI`: expects a str, got quoted text
-        ^^ quoted text is looked up as a `str` name and shows nothing; declare `str &lt;name&gt;` with this text and pass its name
+declared text. <strong>Numbers do not convert:</strong> <code>1</code> is an Integer, <code>1.0</code> a Float and
+<code>1s</code> a Duration, and a position that takes one does not take another
+(<code>Did you mean `1.0`?</code>):</p>
+<pre><code class="language-text">error: expected a str or an integer, but got string "Hello"
+--&gt; main.advf:8
+8:     ui::show tplUI label="Hello"
+                            ^^^^^^^ `$label` of ui `tplUI`: expected a str or an integer, but got string "Hello"
 </code></pre>
 <p><em>(test: <code>tests/ui/ui-bad-arg-text</code>)</em></p>
 <h2 id="expressions"><a class="header" href="#expressions">Expressions</a></h2>
@@ -310,11 +314,16 @@ declared text:</p>
 book::reveal = 0
 </code></pre>
 <p>The right-hand side of <code>= </code> reads numbers, durations, strings, booleans,
-<code>$</code>-references and variable paths. Everything else — command arguments,
-<code>switch</code> selectors, anim frame <code>duration</code>s — takes a <strong>single value</strong>: no
-arithmetic inside a command. Compute first, then pass:</p>
-<pre><code class="language-advc">$half = 480 / 2
-mouse::icon obj_105_000 obj_105_001 $half 25
+<code>$</code>-references and variable paths. Command arguments, positional or named,
+take the same <strong>values</strong> as <code>ui</code> attributes: a single atom, a compound written
+without spaces (<code>$n+1</code>), or a parenthesized expression (<code>($n * 3)</code>).
+Whitespace separates one argument from the next, so <code>pos 1 -2</code> is two
+arguments. <code>switch</code> selectors and anim frame <code>duration</code>s still take a single
+atom.</p>
+<pre><code class="language-advc">$gap = 20 + 5 * 3        // integer arithmetic stays an Integer: 35
+mouse::icon obj_105_000 obj_105_001 $gap 25
+$half = 480 / 2          // `/` gives a Float: 240.0
+wait nothing $half*1ms
 </code></pre>
 <p>A variable path inside a larger arithmetic expression (<code>if crime::clues + 1 == 3</code>) is not supported — comparison operands must be the path alone; compute
 into a <code>$</code> local first.</p>
@@ -322,7 +331,7 @@ into a <code>$</code> local first.</p>
 <p><code>$1</code>, <code>$2</code>, … are the values passed to a running script — by <code>start</code>/<code>call</code>
 arguments, walk and click callbacks, <code>inside</code> reactions, verb grids. <code>$name</code>
 is a local you bind yourself:</p>
-<pre><code class="language-advc">func scaleDetective        // an `inside` callback: $1 $2 = position in the rect
+<pre><code class="language-advc">func scaleDetective $1 $2 $3 $4 $5        // an `inside` callback: $1 $2 = position in the rect
     $scale = 1 + ((1.15 - 1) * $2), scale $scale
 
 func f
@@ -331,80 +340,122 @@ func f
 </code></pre>
 <p>Rules:</p>
 <ul>
-<li>A <code>$</code> reference is checked by its roles: if a function reads <code>$1</code> via
+<li>A <code>$</code> reference is checked by its type: if a function reads <code>$1</code> via
 <code>play $1</code> and again via <code>image 0 0 0 $1</code>, one value cannot be both an
-animation and an image, and every call site is rejected:</li>
+animation and an image, and the func is rejected whatever calls it:</li>
 </ul>
-<pre><code class="language-text">error: 3 `start`/`call` argument problems
---&gt; main.advf:10
- 8: func f
- 9:     play $1
-10:     image 0 0 0 $1
-                    ^^ `$1` is used as both an anim and an image in `f`
-...
---&gt; main.advf:6
- 5: func entry
- 6:     start f someAnim
-               ^^^^^^^^ `f` reads `$1` as an anim: no anim `someAnim`
+<pre><code class="language-text">error: expected an anim, but got `$1` used as an image
+--&gt; main.advf:14
+12: func f $1
+13:     play $1
+14:     image 0 0 0 $1
+                    ^^ argument 1 of func `f`: expected an anim, but got `$1` used as an image
 </code></pre>
 <p><em>(test: <code>tests/blocks/start-bad-conflict</code>)</em></p>
 <ul>
-<li>The number of values a function reads is the number its callers must pass:</li>
+<li>A local is visible from its first write to the end of the body that write
+stands in: the func, or an <code>if</code> side, a <code>switch</code> arm, a <code>random</code>,
+<code>sequence</code> or <code>all</code> body. What an arm sets and the code after it reads is
+written first, before the arm (<code>$y = 0</code>, then <code>$y = 1</code> inside the <code>if</code>); a
+read of a local that only another body writes is rejected:</li>
 </ul>
-<pre><code class="language-text">error: `f` reads `$2`; this call passes 1 value(s)
+<pre><code class="language-text">error: 1 unresolved reference(s)
+--&gt; main.advf:8
+ 6:         print "x"
+ 7:     end
+ 8:     print $a
+             ^^ `$a` exists in this func, but in another scope: it is first written inside a `random` body and is only visible there
 </code></pre>
-<pre><code class="language-text">error: `f` reads only `$1..$1`; this call passes 2
+<p><em>(tests: <code>tests/locals/local-other-scope</code>, <code>locals-if</code>, <code>locals-switch-arm</code>)</em></p>
+<ul>
+<li>A <code>$</code> name nothing declares is an unknown name like any other, and the
+fix comes from the parameters and locals in sight where it is written: the
+closest one (<code>Did you mean `$label`?</code>) or, when none is close, what the
+<code>func</code> or <code>ui</code> declares:</li>
+</ul>
+<pre><code class="language-text">error: expected a string or a str, but got unknown name `$3`
+--&gt; main.advf:12
+12:     print $3
+              ^^ argument 1 of command `print`: expected a string or a str, but got unknown name `$3`. `func show` declares `$1` and `$2`.
 </code></pre>
-<p><em>(tests: <code>tests/blocks/start-bad-few</code>, <code>start-bad-many</code>)</em></p>
+<p><em>(tests: <code>tests/cmds/func-param-undeclared</code>, <code>tests/ui/ui-bad-param-unknown</code>)</em></p>
+<ul>
+<li>The number of values a function declares is the number its callers must
+pass: the name after <code>start</code>/<code>call</code> is a func that takes as many values as
+the call passes.</li>
+</ul>
+<pre><code class="language-text">error: expected 2 values, but `f` is passed 1
+</code></pre>
+<pre><code class="language-text">error: expected 1 value, but `f` is passed 2
+</code></pre>
+<p><em>(tests: <code>tests/blocks/start-bad-few</code>, <code>start-bad-many</code>, <code>start-bad-none</code>)</em></p>
+<ul>
+<li>A func written where a command calls it back (<code>pose f</code>, <code>mouse::click f</code>,
+<code>walkat map f</code>, <code>option label f</code>) takes exactly the values that command passes.
+The same sentence says which side is which, and the fix is to declare what is
+passed:</li>
+</ul>
+<pre><code class="language-text">error: expected 2 values, but `poseFunc` is passed 1
+--&gt; main.advf:6
+6:     pose poseFunc
+            ^^^^^^^^ argument 1 of command `pose`: expected 2 values, but `poseFunc` is passed 1. Did you mean `func poseFunc $1`?
+</code></pre>
+<p><em>(test: <code>tests/cmds/func-bad-callback-arity</code>)</em></p>
 <ul>
 <li>A value bound by a caller is checked against what the callee does with it:</li>
 </ul>
-<pre><code class="language-text">error: `f` reads `$1` as a func: no `func lblA`
+<pre><code class="language-text">error: expected a func(integer, integer), but got str `lblA`
 </code></pre>
 <p><em>(test: <code>tests/blocks/start-bad-func</code> — and <code>start-bad-image</code>, which offers
-<code>not in assets/, did you mean `verb_look_off`?</code> for a typo’d image stem)</em></p>
+<code>Did you mean `verb_look_off`?</code> for a typo’d image stem)</em></p>
 <ul>
-<li>A quoted string is never a value on such a path:</li>
+<li>
+<p>A function’s <code>$1</code> has the type its body gives it, and a command may accept
+either of two types: <code>print</code> takes a text or a <code>str</code> name, <code>ui::hide</code> an
+instance id or a <code>ui</code> name. A function that only prints (or hides) its <code>$1</code>
+accepts either, and each caller passes the one it has
+<em>(tests: <code>tests/cmds/func-param-ok</code>, <code>func-param-union-ok</code>,
+<code>ui-hide-union-ok</code>)</em>.</p>
+</li>
+<li>
+<p>A quoted string is never a value on such a path: a <code>str</code> is passed by name,
+and quoted text where one is read is an ordinary type error
+<em>(test: <code>tests/ui/ui-bad-arg-text</code>)</em>.</p>
+</li>
 </ul>
-<pre><code class="language-text">error: `str` values are looked up by name; quoted text shows nothing — declare `str &lt;name&gt;` with this text and pass its name
-</code></pre>
 <h2 id="reading-compiler-errors"><a class="header" href="#reading-compiler-errors">Reading compiler errors</a></h2>
 <p>Errors point at the source:</p>
 <pre><code class="language-text">error: `z` value out of range
 --&gt; main.advf:4
- 2: // must be rejected at compile time with an annotated error, not silently skipped.
- 3: func entry
- 4:     z 10
-         ^^ `z 10` is out of range
+2: // must be rejected at compile time with an annotated error, not silently skipped.
+3: func entry
+4:     z 10.0
+         ^^^^ `z 10.0` is out of range
 
-hint: use `z 0` up to `z 9` — the integer part of `z` is the render layer, the fractional part orders within it.
+hint: write `z 0.0` up to `z 9.9` — the integer part of `z` is the render layer, the fractional part orders within it.
 </code></pre>
-<p><em>(test: <code>tests/blocks/z-out-of-range</code>)</em></p>
+<p><em>(test: <code>tests/cmds/z-out-of-range</code>)</em></p>
 <p>One offending program can produce several problems at once, counted in the
-title (<code>error: 3 </code>start<code>/</code>call<code> argument problems</code>, <code>error: 2 unknown images</code>);
+title (<code>error: 3 type mismatches</code>, <code>error: 2 unknown names</code>);
 each gets its own <code>--&gt;</code> location. Suggestions (“did you mean …”) come from the
 names the game actually has — assets, <code>str</code>s, funcs, <code>ui</code> blocks and
 parameters are all cross-checked.</p>
 <h2 id="reserved-words"><a class="header" href="#reserved-words">Reserved words</a></h2>
 <ul>
-<li><code>none</code> — the empty value of an optional <code>ui</code> parameter
-([Reactive UI(../reactive-ui.md#optional-parameters)). <strong>Nothing may be
-named <code>none</code></strong> — not a <code>str</code>, <code>func</code>, actor, anim, <code>ui</code> block, collection,
-inventory item, nor an asset stem:</li>
-</ul>
-<pre><code class="language-text">error: str `none` is reserved (the empty value of an optional parameter)
-        ^^^^ `none` is reserved (the empty value of an optional parameter) — rename this str
-</code></pre>
-<p><em>(test: <code>tests/ui/ui-bad-opt-reserved-none</code>)</em></p>
-<ul>
+<li><code>$$none</code> — the empty value of an optional <code>ui</code> parameter
+(<a href="../reactive-ui.html#optional-parameters">Reactive UI</a>). The word <code>none</code>
+alone is an ordinary name.</li>
 <li><code>true</code> / <code>false</code> — boolean literals.</li>
 <li><code>end</code> — block terminator.</li>
 <li><code>when</code> — starts a signal-handler block after a command.</li>
-<li><code>$item</code>, <code>$verbs</code>, <code>$options</code>, <code>$inventoryItems</code> — engine-bound names inside
-<code>ui</code> blocks; a parameter may not take them:</li>
+<li><code>$$inventoryItems</code>, <code>$$verbs</code>, <code>$$options</code>, <code>$$optionItems</code> — the engine’s
+collections (<a href="../reactive-ui.html">Reactive UI</a>). Each is written with <code>$$</code>;
+<code>$verbs</code> alone is an ordinary <code>$</code> name.</li>
+<li><code>$item</code> — the engine’s current grid item inside <code>ui</code> blocks; a parameter may
+not take it:</li>
 </ul>
 <pre><code class="language-text">error: `ui page`: `$item` names an engine binding
-        $item is an engine binding (`$item.*`, `items=$verbs` …); pick another name
+        $item is an engine binding (`$item.*`); pick another name
 </code></pre>
 <p><em>(test: <code>tests/ui/ui-bad-param-reserved</code>)</em></p>
 <h2 id="where-each-chapter-lives"><a class="header" href="#where-each-chapter-lives">Where each chapter lives</a></h2>

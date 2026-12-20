@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-a369f19e.js";
+            window.path_to_searchindex_js = "../searchindex-b5e54cbf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-ac15305f.js"></script>
@@ -211,14 +211,15 @@ func go7
 </code></pre>
 <p>Rules (all checked at compile time, in both directions):</p>
 <ul>
-<li>A callee that reads <code>$2</code> requires two values; one that reads <code>$1..$1</code>
+<li>A callee that declares <code>$1 $2</code> requires two values; one that declares <code>$1</code>
 rejects two. <em>(tests: <code>start-bad-few</code>, <code>start-bad-many</code>)</em></li>
 <li>The value must be of the kind the callee uses it as (<code>start-bad-image</code>,
 <code>start-bad-func</code>); quoted text is never a value (<code>language-basics</code> §<code>$</code>).</li>
-<li>One <code>$N</code> cannot serve two incompatible roles in one function
+<li>One <code>$N</code> cannot serve two incompatible types in one function
 (<code>start-bad-conflict</code> — see <a href="./language-basics.html#-references">Language basics</a>).</li>
 <li>An unknown callee is an error with a suggestion:
-<code>error: no </code>func shwo<code>, did you mean </code>show<code>?</code></li>
+<code>error: expected a func, but got unknown name </code>shwo<code>. Did you mean </code>show<code>?</code>
+A func declared in a file this one does not import says which <code>import</code> to add.</li>
 <li>Scripts launched by the <em>engine</em> (click handlers, walk callbacks, <code>when</code>
 bodies) receive their arguments positionally and take <strong>no</strong> <code>when</code>:</li>
 </ul>
@@ -242,8 +243,8 @@ end
 <code>nothing</code>, a <code>wait play</code>, an <code>all</code> line — holds the next one back). A bare
 <code>sequence</code> (no <code>wait</code>) runs on its own and the caller continues.</p>
 <h3 id="all--concurrent"><a class="header" href="#all--concurrent"><code>all</code> — concurrent</a></h3>
-<pre><code class="language-advc">wait all                 // or: all nothing 1, nothing 2 end
-    nothing 1
+<pre><code class="language-advc">wait all                 // or: all nothing 1s, nothing 2s end
+    nothing 1s
     sound door 0.5
 end
 </code></pre>
@@ -293,7 +294,7 @@ a comma’d line runs two commands simultaneously:</p>
 <pre><code class="language-advc">func entry
     print "start"
     wait sequence
-        nothing 1, print "during"
+        nothing 1s, print "during"
         print "after"
     end
     print "end"
@@ -318,7 +319,7 @@ until it finishes. Without <code>wait</code>, the same forms are fire-and-forget
 </thead>
 <tbody>
 <tr><td><code>wait all</code> / <code>wait sequence</code> / <code>wait random</code></td><td>run the block as above, then resume</td></tr>
-<tr><td><code>wait nothing 5</code></td><td>park for the duration</td></tr>
+<tr><td><code>wait nothing 5s</code></td><td>park for the duration</td></tr>
 <tr><td><code>wait sound x 0.5</code> / <code>wait play anim 1 1s</code></td><td>park until the sound/animation ends</td></tr>
 <tr><td><code>wait talk line</code></td><td>park until the voice line ends</td></tr>
 <tr><td><code>wait walkto 196 274</code></td><td>park until the walk arrives</td></tr>
@@ -334,7 +335,7 @@ suspends you).</p>
 <h2 id="signals-and-when"><a class="header" href="#signals-and-when">Signals and <code>when</code></a></h2>
 <p>Commands that <em>finish</em> — <code>nothing</code>, <code>sound</code>, <code>play</code>, <code>talk</code> — produce a
 <code>finished</code> signal. Attach a handler with a <code>when</code> clause:</p>
-<pre><code class="language-advc">nothing 7 when
+<pre><code class="language-advc">nothing 7s when
     finished
         start pirateLoop
 end

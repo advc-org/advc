@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-a369f19e.js";
+            window.path_to_searchindex_js = "searchindex-b5e54cbf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-ac15305f.js"></script>
@@ -200,7 +200,7 @@ below line by line.</p>
                 crime::pointing = 0
             mouse_leave
                 crime::pointing = 5
-    grid items=$inventoryItems cols=3 size=68,42 padding=6 pos=243,373
+    grid items=$$inventoryItems cols=3 size=68,42 padding=6 pos=243,373
         image $item.image hit=rect click=clickEvidence
     if crime::clues &gt;= 1 pos=534,446
         image clue_lamp_on
@@ -222,10 +222,10 @@ you want replace semantics).</p>
 <tr><th>Written</th><th>Effect</th></tr>
 </thead>
 <tbody>
-<tr><td><code>ui::show &lt;def&gt; [args...] [z=&lt;number&gt;]</code></td><td>Open a stacked, non-modal instance; the caller continues. Default layer <code>z=9</code>.</td></tr>
+<tr><td><code>ui::show &lt;def&gt; [args...] [z=&lt;float&gt;]</code></td><td>Open a stacked, non-modal instance; the caller continues. Default layer <code>z=9.0</code>.</td></tr>
 <tr><td><code>$id = ui::show &lt;def&gt; …</code></td><td>The same open; <code>$id</code> binds the instance’s id.</td></tr>
 <tr><td><code>ui::hide &lt;expr&gt;</code></td><td>Close: an id closes that one instance (a dead id is a no-op); a def name closes every live instance of the block.</td></tr>
-<tr><td><code>ui::modal &lt;def&gt; [args...] [z=&lt;number&gt;]</code></td><td>Open a menu and park the caller until it dies: the player picks an element (its <code>click=</code> func runs first) or clicks outside every element (cancel). Only the menu’s own elements are picks; it closes alone, leaving any HUD open under it. Opening a modal while one is pending replaces it.</td></tr>
+<tr><td><code>ui::modal &lt;def&gt; [args...] [z=&lt;float&gt;]</code></td><td>Open a menu and park the caller until it dies: the player picks an element (its <code>click=</code> func runs first) or clicks outside every element (cancel). Only the menu’s own elements are picks; it closes alone, leaving any HUD open under it. Opening a modal while one is pending replaces it.</td></tr>
 <tr><td><code>wait ui::show &lt;def&gt; …</code></td><td>The same non-modal open; the caller parks until the block is built.</td></tr>
 </tbody>
 </table>
@@ -238,9 +238,26 @@ you want replace semantics).</p>
 <p>The <code>z=</code> draw layer orders blocks among actors: <code>z</code> values are the same scale
 as actors’ <code>z</code> (<a href="./reference/commands.html">Actors</a>); a clickable actor above a HUD
 (<code>z</code> higher than the block’s) takes the clicks that land on itself, and a
-click beside it reaches the block. A block’s text labels always draw after
-every image. The ESC pause menu (<code>ui optionsMenu</code> — see
+click beside it reaches the block. Inside one instance the text labels draw
+after all of its images. Two instances at the <strong>same</strong> <code>z</code> draw one after the
+other, in the order they were opened, each as a whole: where they overlap, the
+later instance’s images cover the earlier instance’s labels (the images of both
+did not draw first, with the labels of both on top, as they did before an
+instance was cached on a texture of its own). Give overlapping blocks different
+<code>z</code> values when their order matters. The ESC pause menu (<code>ui optionsMenu</code> — see
 [Testing(./testing.md)) is always on top.</p>
+<h3 id="when-a-block-redraws"><a class="header" href="#when-a-block-redraws">When a block redraws</a></h3>
+<p>Each open block keeps its built tree, its layout and its rendered image
+(a texture of its own, sized to the block). A block is redone <strong>only</strong> when
+something it shows changes: a scene variable, the inventory, the verbs or an
+option list it reads, an argument it was opened with, or the pointer entering
+or leaving one of its hoverable elements (a <code>button</code> with <code>hover=</code>, a clickable
+<code>text</code>, a menu pick). A frame in which none of that happened does no ui layout
+and no ui drawing beyond one textured quad per open block, however many blocks
+are open. Hovering re-renders only the block under the cursor, and a write to a
+variable only one block reads re-renders only that block. The whole block is
+redone each time (there is no partial repaint), and the camera does not move
+it: a block is HUD.</p>
 <p>An instance’s body is built once, top to bottom, before the next click
 reaches it; the elements’ variable subscriptions keep it current for its
 lifetime — the build never re-runs. <code>ui::hide &lt;expr&gt;</code> is typed about it:</p>
@@ -324,34 +341,35 @@ the cursor is over it, and plain text keeps its colour when not clickable.</p>
 <tr><td><code>font=&lt;stem&gt;</code></td><td>Draw the label with another font, loaded with <code>font &lt;stem&gt;</code> (see <a href="./reference/assets-fonts.html">Assets &amp; fonts</a>). Unloaded — a warning at build time, the active font is used.</td></tr>
 <tr><td><code>width=&lt;px&gt;</code></td><td>Wrap into lines no wider than this; lines advance by the line height.</td></tr>
 <tr><td><code>align=left|center|right</code></td><td>Align each line inside <code>width=</code> (no effect without it).</td></tr>
-<tr><td><code>outline=&lt;…&gt;</code></td><td>Glyph border: <code>outline=0</code> none, <code>outline=&lt;w&gt;</code> black <code>w</code> px, <code>outline=r,g,b</code> coloured 1 px, <code>outline=r,g,b,w</code>. Without it: black, 2 px.</td></tr>
+<tr><td><code>outline=&lt;…&gt;</code></td><td>Glyph border: <code>outline=0.0</code> none, <code>outline=&lt;w&gt;</code> black <code>w</code> px, <code>outline=r,g,b</code> coloured 1 px, <code>outline=r,g,b,w</code>. Without it: black, 2 px.</td></tr>
 <tr><td><code>tint=r,g,b,a</code></td><td>Multiply the rendered colours (see below).</td></tr>
 <tr><td><code>hover_tint=r,g,b,a</code></td><td>The colour a <em>clickable</em> text takes while hovered (multiplied by <code>tint=</code>). Without it: a menu pick turns red, other texts keep colour.</td></tr>
 </tbody>
 </table>
 </div>
-<pre><code class="language-advc">text title pos=485,119 size=48 font=cinzel tint=1,0.72,0.35,1
-text prose pos=485,189 width=650 align=left outline=0 tint=0.2,0.14,0.08,1
-text choice1 pos=520,840 click=pick1 hover_tint=1,0.8,0.4,1
+<pre><code class="language-advc">text title pos=485,119 size=48 font=cinzel tint=1.0,0.72,0.35,1.0
+text prose pos=485,189 width=650 align=left outline=0.0 tint=0.2,0.14,0.08,1.0
+text choice1 pos=520,840 click=pick1 hover_tint=1.0,0.8,0.4,1.0
 </code></pre>
 <p>All of these are literals — to change one by a condition, put variants under
 <code>if</code>. Each has a checked form; every failure is a located error
 <em>(tests: <code>ui-bad-align</code>, <code>ui-bad-text-size</code>, <code>ui-bad-width</code>, <code>ui-bad-outline</code>,
 <code>ui-bad-outline-range</code>, <code>ui-bad-hover-tint</code>)</em>:</p>
-<pre><code class="language-text">error: `ui hud`: `align=` must be `left`, `center` or `right`
+<pre><code class="language-text">error: expected `left`, `center` or `right` for `align=`, but got `middle`
+hint: each wrapped line of a `text` is aligned inside its `width=`
 </code></pre>
 <h3 id="tint-on-images"><a class="header" href="#tint-on-images"><code>tint=</code> on images</a></h3>
 <p><code>tint=r,g,b,a</code> (each 0..1) multiplies an image’s colours; <code>a</code> multiplies the
 opacity. The tint is fixed: recolour by condition with tinted copies under
 <code>if</code>. A <code>quad</code> takes its colour from <code>color=</code> (a <code>tint=</code> there is ignored,
 with a warning).</p>
-<pre><code class="language-text">error: `ui hud`: `tint=2,1,1,1`: each component must be 0..1
-hint: a tint multiplies the colours: `1` leaves a channel as painted, `0.5` halves it.
+<pre><code class="language-text">error: expected a colour component in 0..1 for `tint=`, but got `2.0`
+hint: a tint multiplies the colours: `1.0` leaves a channel as painted, `0.5` halves it, for example `tint=1.0,0.8,0.4,1.0`
 </code></pre>
 <p><em>(tests: <code>ui-bad-tint</code>, <code>ui-bad-tint-range</code>)</em></p>
 <h3 id="button--a-clickable-plate-with-text-on-it"><a class="header" href="#button--a-clickable-plate-with-text-on-it"><code>button</code> — a clickable plate with text on it</a></h3>
 <pre><code class="language-advc">button choice_1 click=goA hover=choice_1_on pos=0,0
-    text cA pos=100,19 tint=1,0.95,0.85,1
+    text cA pos=100,19 tint=1.0,0.95,0.85,1.0
 </code></pre>
 <pre><code>button &lt;base-image&gt; [hover=&lt;image&gt;] [click=&lt;func&gt;] [attrs…]
     &lt;text children…&gt;
@@ -367,21 +385,21 @@ relative to the button; a child <code>click=</code> or any non-text child is rej
 <pre><code class="language-text">error: `ui x`: a `button` may only have `text` children, found `image`
 </code></pre>
 <h3 id="quad--a-solid-rectangle"><a class="header" href="#quad--a-solid-rectangle"><code>quad</code> — a solid rectangle</a></h3>
-<pre><code class="language-advc">quad color=0,0,0,0.3 pos=0,0 size=640,80 click=onBar
+<pre><code class="language-advc">quad color=0.0,0.0,0.0,0.3 pos=0,0 size=640,80 click=onBar
 </code></pre>
 <p><code>color=r,g,b,a</code>, each component 0..1, <code>a</code> the opacity as seen on screen —
-<code>quad color=0,0,0,0.3</code> over a scene darkens it about 30% (the ESC pause
+<code>quad color=0.0,0.0,0.0,0.3</code> over a scene darkens it about 30% (the ESC pause
 menu’s dimming is exactly this). It fills its parent unless it has
 <code>pos=</code>/<code>size=</code>, and takes <code>click=</code> over its whole rectangle.</p>
 <pre><code class="language-text">error: `ui dim`: a `quad` needs its colour
-hint: `quad color=r,g,b,a`, each 0..1, `a` the opacity, e.g. `quad color=0,0,0,0.3`.
+hint: `quad color=r,g,b,a`, each 0..1, `a` the opacity, e.g. `quad color=0.0,0.0,0.0,0.3`.
 </code></pre>
 <p><em>(tests: <code>ui-bad-quad</code>, <code>ui-bad-quad-range</code>)</em></p>
 <h3 id="grid--a-list-of-items"><a class="header" href="#grid--a-list-of-items"><code>grid</code> — a list of items</a></h3>
-<pre><code class="language-advc">grid items=$inventoryItems cols=3 size=68,42 padding=6 pos=243,373
+<pre><code class="language-advc">grid items=$$inventoryItems cols=3 size=68,42 padding=6 pos=243,373
     image $item.image hit=rect click=clickEvidence
 
-grid items=$options cols=1 anchor=center padding=20
+grid items=$$options cols=1 anchor=center padding=20
     text $item.label click=$item.callback
 </code></pre>
 <p><code>items=</code> names where the rows come from; <code>cols=</code> the columns; <code>size=w,h</code> the
@@ -411,9 +429,10 @@ wherever it sits in the grid. A plain image gets only <code>$1</code>.</p>
 <tr><th><code>items=</code></th><th>Rows</th></tr>
 </thead>
 <tbody>
-<tr><td><code>$inventoryItems</code></td><td>The held inventory items, pickup order.</td></tr>
-<tr><td><code>$verbs</code></td><td>The verb-menu actor’s enabled verbs.</td></tr>
-<tr><td><code>$options</code></td><td>The ESC pause menu’s Save / Load / Exit.</td></tr>
+<tr><td><code>$$inventoryItems</code></td><td>The held inventory items, pickup order.</td></tr>
+<tr><td><code>$$verbs</code></td><td>The verb-menu actor’s enabled verbs.</td></tr>
+<tr><td><code>$$options</code></td><td>The ESC pause menu’s Save / Load / Exit.</td></tr>
+<tr><td><code>$$optionItems</code></td><td>The pending <code>option::show</code> entries.</td></tr>
 <tr><td><code>$&lt;collection&gt;</code></td><td>A <code>collection</code> block’s items.</td></tr>
 </tbody>
 </table>
@@ -421,7 +440,7 @@ wherever it sits in the grid. A plain image gets only <code>$1</code>.</p>
 <p>A grid without <code>items=</code> is an error <em>(test: <code>ui-bad-grid</code>)</em>:</p>
 <pre><code class="language-text">error: `grid` in `ui badGrid` has no `items=` source
 hint: a grid repeats its children over a collection — bind one with `items=$&lt;name&gt;`
-(e.g. `items=$verbs` or `items=$inventoryItems`).
+(e.g. `items=$$verbs` or `items=$$inventoryItems`).
 </code></pre>
 <h3 id="row--column--expand--layout-containers"><a class="header" href="#row--column--expand--layout-containers"><code>row</code> / <code>column</code> / <code>expand</code> — layout containers</a></h3>
 <pre><code class="language-advc">row pos=20,20
@@ -514,12 +533,12 @@ event, and a later transition does not cancel it:</li>
         print "enter"
     mouse_click
         print "click"
-        wait nothing 1
+        wait nothing 1s
         print "after-wait"
 </code></pre>
 <p>General arms receive no <code>$N</code> <em>(test: <code>ui-bad-when-arm</code>)</em>:</p>
-<pre><code class="language-text">error: `ui x`: `when enter` arm reads `$1`
-        `when` arm bodies run as a callback with no `$N` args
+<pre><code class="language-text">error: expected an integer, but got unknown name `$1`
+                                      ^^ expected an integer, but got unknown name `$1`. A `when` arm takes no parameters.
 </code></pre>
 <p><em>(the interleaving is pinned by <code>tests/ui/ui-when-general-body</code>)</em></p>
 <h2 id="components--ui-blocks-with--parameters"><a class="header" href="#components--ui-blocks-with--parameters">Components — <code>ui</code> blocks with <code>$</code> parameters</a></h2>
@@ -557,11 +576,12 @@ the call site <em>(tests: <code>ui-bad-named-arg</code>, <code>ui-bad-template-m
         pass every parameter as `key=value` (or every one positionally); `ui tplUI` declares `$label` `$go`
 </code></pre>
 <ul>
-<li>A parameter’s kind is inferred from the body: <code>text $p</code> makes it a <code>str</code>,
+<li>A parameter’s kind is inferred from the body: <code>text $p</code> makes it a <code>str</code> (or
+a number: see <em>Live arguments</em> below),
 <code>image</code>/<code>button &lt;p&gt;</code> an image, <code>click=$p</code> a func, <code>grid items=$p</code> a
 collection, an attribute part (<code>pos=0,$y</code>, <code>tint=$ink</code>) a number, a
-condition operand (<code>if sv::x &gt;= $p</code>) an int, and a selector (<code>switch $sel</code>)
-a path <em>(tests: <code>ui-slot-attr-params</code>, <code>ui-cond-param</code>, <code>ui-param-switch</code>)</em>.
+condition operand (<code>if sv::x &gt;= $p</code>) or a selector (<code>switch $sel</code>)
+an int <em>(tests: <code>ui-slot-attr-params</code>, <code>ui-cond-param</code>, <code>ui-param-switch</code>)</em>.
 Each bound value is checked against the kind — an unknown name is an error
 with the closest candidate <em>(tests: <code>ui-bad-arg-unknown-str</code>,
 <code>ui-bad-arg-unknown-func</code>, <code>ui-bad-arg-unknown-image</code>)</em>:</li>
@@ -577,9 +597,157 @@ with the closest candidate <em>(tests: <code>ui-bad-arg-unknown-str</code>,
         ^^ first used as a `text` (str) here
 </code></pre>
 <ul>
-<li>Reading an undeclared parameter, too:
-<code>error: </code>ui page<code>reads an unknown parameter</code>$lable<code>… did you mean</code>$label<code>?</code>
-<em>(test: <code>ui-bad-param-unknown</code>)</em></li>
+<li>Reading an undeclared parameter, too: the unknown name is what was
+written where a value was expected, and the parameters in sight are the
+candidates <em>(tests: <code>ui-bad-param-unknown</code>, <code>ui-bad-slot-forward</code>,
+<code>ui-bad-param-range</code>)</em>:</li>
+</ul>
+<pre><code class="language-text">error: expected a str or an integer, but got unknown name `$lable`
+                 ^^^^^^ expected a str or an integer, but got unknown name `$lable`. Did you mean `$label`?
+</code></pre>
+<p>With no name close enough, the fix says what the <code>ui</code> declares:
+<code>expected a str or an integer, but got unknown name </code>$2<code>. </code>ui page<code>declares</code>$a<code>.</code>
+A <code>ui</code> reads its parameters by their names (a position, <code>$N</code>, is how a <code>func</code>
+names its own), and a parameter holds one value: <code>$label.x</code> has no member
+<code>x</code> <em>(test: <code>ui-bad-param-field</code>)</em>.</p>
+<ul>
+<li>A parameter the body never reads has no kind, and what the call passes does
+not give it one <em>(test: <code>ui-bad-unused-param</code>)</em>. A presence test (<code>if $p?</code>)
+says whether there is a value, not what it is, so it gives none either: read
+the parameter plainly once <em>(test: <code>ui-bad-opt-presence-only</code>)</em>.</li>
+</ul>
+<h3 id="live-arguments--uishow-panel-scoresvscore"><a class="header" href="#live-arguments--uishow-panel-scoresvscore">Live arguments — <code>ui::show panel score=sv::score</code></a></h3>
+<p>A parameter that only <code>text</code> shows takes a name <em>or a number</em>. A scene
+variable, or an expression over scene variables and constants, is a <strong>live</strong>
+argument: the block shows the variable’s value, and re-renders when it
+changes. Nothing else is needed, and an instance opened with a constant is
+untouched by the write <em>(tests: <code>ui-show-live-arg</code>, <code>ui-show-live-arg-expr</code>,
+<code>ui-arg-path-text</code>)</em>:</p>
+<pre><code class="language-advc">var sv
+    var score = 0
+
+ui panel $score modal=false
+    text $score pos=20,4
+
+func entry
+    $live = ui::show panel score=sv::score          // follows sv::score
+    ui::show panel score=(sv::score * 2 + 1)        // follows it, doubled
+    ui::show panel score=7                          // a constant: never changes
+</code></pre>
+<p><code>ui::hide $live</code> ends the instance and its subscription. A number shows as an
+integer (a value with a fraction is cut, as everywhere the language shows a
+number). A live argument is evaluated as a 32-bit float, so its value is exact
+up to 16,777,216; <code>text sv::score</code> written in the <code>ui</code> itself reads the
+variable exactly.</p>
+<p>What the call reads is decided by what is written:</p>
+<ul>
+<li>a constant, or an expression of constants: a constant;</li>
+<li>a scene path, or an expression over scene variables and constants: <strong>live</strong>;</li>
+<li>the caller’s <code>$1</code> or a local (<code>$n = sv::score * 2</code>, then <code>score=$n</code>): read
+<strong>once</strong>, when <code>ui::show</code> runs, as it always was <em>(test:
+<code>ui-show-arg-local-once</code>)</em>. The func’s locals are gone by the time the block
+lays out, so they cannot follow anything;</li>
+<li>an expression that reads <strong>both</strong> a scene variable and a caller value
+(<code>score=(sv::score + $1)</code>) is an error: put the caller part into a scene
+variable first (<code>sv::tmp = $1</code>, then <code>score=(sv::score + sv::tmp)</code>) <em>(test:
+<code>ui-bad-arg-mixed</code>)</em>:</li>
+</ul>
+<pre><code class="language-text">error: `ui::show panel`: `$score` mixes a scene variable with a caller value
+--&gt; main.advf:16
+16:     ui::show panel score=(sv::score + $1)
+                              ^^ a live argument can read scene variables only: put the caller part in a scene variable first (`sv::tmp = $1`, then pass `sv::x + sv::tmp`)
+</code></pre>
+<p>A path for a name parameter stays an error (an image is chosen by name at the
+call, never by a changing value) <em>(test: <code>ui-bad-arg-path-image</code>)</em>. A live
+argument can feed <code>text</code>, a condition operand, a <code>switch</code> selector and an
+attribute part (below, <em>Live attributes</em>) <em>(test: <code>ui-show-live-attr</code>)</em>.</p>
+<h4 id="selectors-from-arguments-and-expressions"><a class="header" href="#selectors-from-arguments-and-expressions">Selectors from arguments and expressions</a></h4>
+<p><code>switch $sel</code> picks the child whose index is the value of <code>$sel</code>, whatever
+gives it that value <em>(tests: <code>ui-switch-arg</code>, <code>ui-param-switch-expr</code>,
+<code>ui-slot-switch-host</code>)</em>:</p>
+<pre><code class="language-advc">ui selbox $sel modal=false
+    switch $sel
+        text lblA pos=0,0
+        text lblB pos=0,0
+
+func entry
+    ui::show selbox sel=sv::state   // follows sv::state; 0 shows lblA, 1 lblB
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What <code>$sel</code> is</th><th>What the compiler does</th></tr>
+</thead>
+<tbody>
+<tr><td>a constant (<code>sel=1</code>, <code>sel=(1 + 1)</code> in a slot)</td><td>keeps the one child now; nothing is read at run time <em>(test: <code>ui-switch-fold</code>)</em></td></tr>
+<tr><td>a scene path (<code>sel=sv::state</code> in a slot)</td><td>as before: the path inlines, an exact read, a static subscription <em>(test: <code>ui-param-switch</code>)</em></td></tr>
+<tr><td>an argument of the opened block (<code>$p</code>, forwarded through any slots, constant or live)</td><td>the layout reads the instance’s argument</td></tr>
+<tr><td>a slot expression (<code>sel=(sv::stage + 1)</code>, <code>x=($p + 1)</code>)</td><td>a value function the layout calls; the def subscribes to the scene variables it reads</td></tr>
+</tbody>
+</table>
+</div>
+<p>A selector with no child, a negative value or one past the last child, shows
+nothing <em>(test: <code>ui-switch-range</code>)</em>. A selector read from an argument or an
+expression goes through a 32-bit float, so it is exact up to 16,777,216; a
+scene path, and an integer argument, are exact over the whole <code>i64</code>. A
+number a slot passes to <code>text</code> (<code>choice=7</code>) goes through a 32-bit float the
+same way, exact up to 16,777,216. A
+<code>source { switch }</code> keeps one predicate per arm, since its arms are patterns
+over several selectors (<code>0 _</code>, <code>_ 0</code>), not a match on one value; each arm’s
+condition reads arguments and slot expressions like any other.</p>
+<p>A selector over an argument opened as a live value re-reads whenever a
+variable that value reads is written: as for a condition, the row is not
+flip-gated, so a write that leaves the selector unchanged still lays the
+instance out once.</p>
+<h4 id="conditions-over-arguments"><a class="header" href="#conditions-over-arguments">Conditions over arguments</a></h4>
+<p>A parameter a condition reads may be opened by <code>ui::show</code> with a constant or a
+live value; the predicate reads the instance’s own argument when it runs, so
+each instance decides for itself <em>(tests: <code>ui-cond-param-opened</code>,
+<code>ui-cond-param-opened-live</code>)</em>:</p>
+<pre><code class="language-advc">ui para $step modal=false
+    if sv::reveal &gt;= $step
+        text line pos=10,4
+
+func entry
+    ui::show para step=6          // shown while sv::reveal &gt;= 6
+    ui::show para step=sv::page   // the threshold itself follows sv::page
+</code></pre>
+<p>A live argument is a scene variable the condition depends on, so a write to it
+re-evaluates the predicate. That row is not flip-gated: a write to <code>sv::page</code>
+that leaves the condition unchanged still lays the instance out once. An
+instance opened with a constant is not touched by it.</p>
+<p>A <code>$p + 1</code> operand does not tell the compiler what <code>$p</code> is: read it plainly
+somewhere too (<code>if sv::x &gt;= $p</code>).</p>
+<h4 id="live-attributes"><a class="header" href="#live-attributes">Live attributes</a></h4>
+<p>An attribute part (<code>pos=$x,88</code>, <code>size=$w,40</code>, <code>tint=0.0,$g,0.0,1.0</code>,
+<code>width=</code>, <code>size=</code> of a text, <code>outline=</code>, <code>hover_tint=</code>) may read a value that
+is not known when the program is compiled: a scene variable a slot binds
+(<code>x=sv::page</code>), an argument of the opened block (<code>ui::show panel x=sv::x</code>,
+constant or live, also when a slot forwards it with <code>x=$p</code>), or a slot
+expression over them (<code>x=($p + 60)</code>). The layout reads it each time it lays
+the instance out, so the element follows the variable and the instance is
+laid out again when it is written <em>(tests: <code>ui-attr-live-scene-var</code>,
+<code>ui-show-live-attr</code>, <code>ui-slot-attr-fn</code>, <code>ui-slot-attr-host-arg</code>)</em>. The hit
+box of a clickable element moves with it <em>(test: <code>ui-attr-live-hit</code>)</em>, a
+live <code>size=</code> re-flows a <code>row</code> <em>(test: <code>ui-attr-live-size-row</code>)</em> and a live
+<code>hover_tint=</code> colours the hovered label <em>(test: <code>ui-attr-live-hover-tint</code>)</em>.
+A part that is a constant is still baked and range-checked at compile time,
+as before; a node whose attributes are all constants pays nothing.</p>
+<ul>
+<li><strong>Clamping.</strong> A live value cannot be range-checked at compile time, so it is
+clamped when the layout reads it: a colour channel to 0..1, a width, a wrap
+<code>width=</code> or an outline width to 0 or more <em>(tests: <code>ui-slot-attr-tint-fn</code>,
+<code>ui-attr-live-clamp</code>)</em>. A constant out of range is still a compile error.</li>
+<li><strong>Typing.</strong> Numbers do not convert. A scene variable is an <code>Integer</code>, so it
+can feed <code>pos=</code>, <code>size=</code> and <code>width=</code> but not a colour part, which is a
+<code>Float</code>: write an expression, <code>g=($p * 0.01)</code> <em>(test:
+<code>ui-slot-attr-tint-fn</code>)</em>. <code>ui-bad-slot-tuple-elem</code> keeps its type error.</li>
+<li><strong>A parameter needs one plain use.</strong> As for conditions, <code>$p</code> that appears
+only inside an expression has no type: read it plainly once.</li>
+<li><strong>A quad’s <code>color=</code></strong> is the colour of a texture made when the tree is
+built, so it cannot be live: a live part there is a located error <em>(test:
+<code>ui-bad-attr-live-color</code>)</em>.</li>
+<li>A value is a 32-bit float at layout: exact for integers up to 16,777,216.</li>
 </ul>
 <h3 id="slots--inlining-one-component"><a class="header" href="#slots--inlining-one-component">Slots — inlining one component</a></h3>
 <p>A slot line is <code>$&lt;component&gt; [key=value …]</code> inside another block’s container.
@@ -610,7 +778,7 @@ element is one of three forms, chosen so each has exactly one reading
 <em>(EXPR.md §2; <code>cmd 1 -2</code> stays two args)</em>:</p>
 <ul>
 <li>a bare atom — a number (<code>6</code>, <code>-2</code>), a name or <code>::</code>-path, a <code>$</code>-reference,
-<code>none</code>, <code>true</code>/<code>false</code>;</li>
+<code>$$none</code>, <code>true</code>/<code>false</code>;</li>
 <li>a parenthesized expression — <code>(page + 1)</code>, <code>(1 - 2)</code> — free whitespace
 inside the parens;</li>
 <li>a whitespace-free compound — <code>1+2</code>, <code>$v*2</code>, <code>(3*2),419</code>.</li>
@@ -628,37 +796,42 @@ decides whether the value may be live:</p>
 <tr><th>Kind (from the body)</th><th>Slot value forms</th><th>Where its value lands</th></tr>
 </thead>
 <tbody>
-<tr><td><code>int</code></td><td>Any numeric element, incl. a <code>::</code>-path</td><td>A condition operand: <strong>live</strong> — the value splices into each inline instance’s <code>pred_N</code></td></tr>
-<tr><td><code>number</code></td><td>A compile-time constant element (literals/arithmetic)</td><td>An attribute part (or whole attribute); no runtime layout exists</td></tr>
-<tr><td><code>path</code></td><td>A bare <code>::</code>-joined scene path only</td><td>A selector; the path inlines, so subscriptions stay static</td></tr>
+<tr><td><code>int</code></td><td>Any numeric element, incl. a <code>::</code>-path or an expression</td><td>A condition operand: <strong>live</strong> (the predicate reads it). A selector: a path inlines (static subscription), a constant picks its child at compile time, an expression is read at layout</td></tr>
+<tr><td><code>number</code></td><td>A numeric element: a constant bakes, a <code>::</code>-path, an argument or an expression over them is live</td><td>An attribute part (or whole attribute), see <em>Live attributes</em></td></tr>
 <tr><td><code>str</code></td><td>A str-table name, or a bare <code>::</code>-path for <code>text $p</code> (live re-render)</td><td>Text content</td></tr>
 <tr><td><code>image</code> / <code>func</code> / <code>collection</code></td><td>The name</td><td>The asset/func/collection</td></tr>
 </tbody>
 </table>
 </div>
 <ul>
-<li><code>if page &gt;= $step</code> reads the parameter by <strong>substitution</strong>: each <code>$para step=…</code> slot inlines its own value, each instance gets its own <code>pred_N</code> —
-a constant bakes into it, a <code>::</code>-path expression (<code>step=(scene::page + 1)</code>)
-re-evaluates when the var writes <em>(tests: <code>ui-cond-param</code>,
-<code>ui-cond-param-live</code>)</em>. A def whose conditions read parameters compiles
-because it is opened somewhere (<code>ui::show</code>) or only ever inlined; a
-condition parameter cannot be bound at an open site — that open arg is a
-runtime value <em>(test: <code>ui-bad-cond-param-opened</code>)</em>.</li>
+<li><code>if page &gt;= $step</code> reads the parameter through the slot that binds it: each
+<code>$para step=…</code> slot gives its own value, each instance gets its own
+<code>pred_N</code> — a constant folds into it, a <code>::</code>-path expression
+(<code>step=(scene::page + 1)</code>) re-evaluates when the var writes <em>(tests:
+<code>ui-cond-param</code>, <code>ui-cond-param-live</code>)</em>. When the value is the enclosing
+block’s own parameter, or an expression over it (<code>step=($p + 1)</code>), the
+slot’s value is compiled where it is written and the predicate calls it,
+so the chain follows the open site’s argument through any depth of slots
+<em>(tests: <code>ui-slot-host-param-expr</code>, <code>ui-slot-binding-chain</code>,
+<code>ui-slot-binding-chain-const</code>)</em>. A condition parameter may also be bound
+at an open site (<code>ui::show</code>), see <em>Conditions over arguments</em>.</li>
 <li><code>tint=$ink</code> (the whole-attribute form, from the slot’s tuple
 <code>ink=0.95,0.75,0.4,1</code>) and per-part forms (<code>pos=500,$y</code>,
-<code>pos=(4*2),419</code>) resolve at compile time per instance
-<em>(test: <code>ui-slot-attr-params</code>)</em>; a scene variable bound into an attribute
-is the runtime-restyle error — R11 territory <em>(test:
-<code>ui-bad-attr-live-scene-var</code>)</em> — as is a wrong-arity tuple
-<em>(test: <code>ui-bad-attr-tuple-arity</code>)</em>.</li>
+<code>pos=(4*2),419</code>) take the slot’s value per instance, a constant folded at
+compile time <em>(test: <code>ui-slot-attr-params</code>)</em>; a scene variable bound into an attribute
+is read live <em>(test: <code>ui-attr-live-scene-var</code>)</em>; a wrong-arity tuple is
+still an error <em>(test: <code>ui-bad-attr-tuple-arity</code>)</em>.</li>
 <li><code>text $hp</code> (a str-kind parameter) still takes the str-table name, and now
 the bare path too: <code>hp=sv::hp</code> inlines the path and the label re-renders
 live wherever the stat is inlined <em>(test: <code>ui-stat-hud</code>)</em>. <code>switch $sel</code>
-reads the slot’s <code>::</code>-path the same way <em>(test: <code>ui-param-switch</code>)</em>.</li>
-<li>A <code>$</code>-parameter <strong>inside</strong> a slot value’s expression or a forward into an
-<code>int</code>/<code>number</code>/<code>path</code> parameter is a runtime value: an error <em>(test:
-<code>ui-bad-slot-runtime-param</code>)</em> — runtime parameters reach a component’s
-predicates and layout at R11.</li>
+reads the slot’s <code>::</code>-path the same way <em>(test: <code>ui-param-switch</code>)</em>.
+<code>text $p</code> also shows a number the slot wrote (<code>choice=7</code>) and an
+expression over scene state or the host’s arguments (<code>b=($p + 1)</code>),
+re-rendered when a variable it reads is written <em>(tests:
+<code>ui-slot-text-number</code>, <code>ui-slot-text-expr</code>)</em>.</li>
+<li>A <code>$</code>-parameter may appear <strong>inside</strong> a slot value’s expression
+(<code>step=($p + 1)</code>) when <code>$p</code> is numeric; the value follows the open site’s
+argument <em>(test: <code>ui-slot-host-param-expr</code>)</em>.</li>
 <li>A bool-valued element (<code>true</code>, or a comparison) is never a slot value —
 bools are the 1/0 of conditions, not values <em>(test: <code>ui-bad-slot-bool</code>)</em>.</li>
 <li><code>font=$f</code> reads the slot’s <strong>font stem</strong>: the value is checked against
@@ -672,14 +845,14 @@ tuple counts) draws the usual “its <code>?</code> is pointless” warning
 </ul>
 <h3 id="optional-parameters"><a class="header" href="#optional-parameters">Optional parameters</a></h3>
 <p>Declare a parameter optional with a trailing <code>?</code>. Every call still binds it —
-an optional parameter is passed <code>none</code>, never left out:</p>
+an optional parameter is passed <code>$$none</code>, never left out:</p>
 <pre><code class="language-advc">ui choiceBar $bar $barOn $choice $go $turn? modal=false
     button $bar click=$go hover=$barOn
-        text $choice pos=100,19 tint=1,0.95,0.85,1
-        text $turn??? pos=565,19 tint=1,0.8,0.35,1
+        text $choice pos=100,19 tint=1.0,0.95,0.85,1.0
+        text $turn??? pos=565,19 tint=1.0,0.8,0.35,1.0
 
 $choiceBar bar=choice_1 barOn=choice_1_on choice=cA go=goA turn=turnA pos=500,838
-$choiceBar bar=choice_2 barOn=choice_2_on choice=none go=none turn=none pos=500,926
+$choiceBar bar=choice_2 barOn=choice_2_on choice=$$none go=$$none turn=$$none pos=500,926
 </code></pre>
 <p>The three marks do different work where the parameter is <em>read</em>:</p>
 <div class="table-wrapper">
@@ -689,8 +862,8 @@ $choiceBar bar=choice_2 barOn=choice_2_on choice=none go=none turn=none pos=500,
 </thead>
 <tbody>
 <tr><td><code>$p?</code></td><td><code>Bool</code></td><td>A test: “has a value”. Only in an <code>if</code> condition or as a two-arm <code>switch $p?</code> selector.</td></tr>
-<tr><td><code>$p??</code></td><td>the value</td><td>A <strong>lift</strong>: if <code>$p</code> is <code>none</code>, whatever <code>$p??</code> sits in is absent.</td></tr>
-<tr><td><code>$p???</code></td><td>the value</td><td>A <strong>guard</strong>: if <code>$p</code> is <code>none</code>, the line — and its indented subtree — is skipped.</td></tr>
+<tr><td><code>$p??</code></td><td>the value</td><td>A <strong>lift</strong>: if <code>$p</code> is <code>$$none</code>, whatever <code>$p??</code> sits in is absent.</td></tr>
+<tr><td><code>$p???</code></td><td>the value</td><td>A <strong>guard</strong>: if <code>$p</code> is <code>$$none</code>, the line — and its indented subtree — is skipped.</td></tr>
 </tbody>
 </table>
 </div>
@@ -723,18 +896,18 @@ arm 1 of <code>switch $p?</code> proves it present, arm 0 proves it absent:</p>
 whole family: <code>ui-bad-opt-decl-marks</code>, <code>ui-bad-opt-mark-required</code>,
 <code>ui-bad-opt-in-func</code>, <code>ui-bad-opt-plain-value</code>, <code>ui-bad-opt-bool-value</code>,
 <code>ui-bad-opt-in-condition</code>, <code>ui-bad-opt-into-required</code>, <code>ui-bad-opt-none-required</code>,
-<code>ui-bad-opt-missing-key</code>, <code>ui-bad-opt-switch-arms</code>, <code>ui-bad-opt-reserved-none</code>
+<code>ui-bad-opt-missing-key</code>, <code>ui-bad-opt-switch-arms</code>
 …)</em>:</p>
 <pre><code class="language-text">error: `ui c`: `$t` may be none (it is declared `$t?`) here — it is read as a
 value by `text`: test it first with `if $t?`, keep the line with `$t??`, or
 skip it with `$t???`
 </code></pre>
 <pre><code class="language-text">error: `ui p`: `t=` of `ui c` is required, so it cannot be none
-        ^^^^ `none` is the empty value of an optional parameter; `$t` of `ui c`
+        ^^^^ `$$none` is the empty value of an optional parameter; `$t` of `ui c`
         is required, so it cannot be none — pass a value name
 </code></pre>
-<p>A pass-through warning fires when a parameter is never actually used or is
-redundant with an optional target <em>(tests: <code>ui-opt-warnings</code>,
+<p>A pass-through warning fires when an optional parameter is redundant: it
+always gets a value, or always <code>$$none</code> <em>(tests: <code>ui-opt-warnings</code>,
 <code>ui-opt-warn-opens</code>)</em>.</p>
 <h2 id="click-dispatch"><a class="header" href="#click-dispatch">Click dispatch</a></h2>
 <p>A left click goes to the first of these that is open, topmost first:</p>
@@ -758,8 +931,9 @@ than per item; per-item <code>click=</code> is unaffected.</li>
 <li>Attribute parts take parameters and constant expressions; <code>font=$f</code> takes
 the slot’s font stem (verified against the font assets, and the label
 renders with it per inline instance), <code>z=</code> stays an open-argument. An
-open <code>ui::show</code> arg cannot feed an <code>int</code>/<code>number</code>/<code>path</code> parameter — nor
-a <code>font=$p</code> stem — those take the slot’s compile-time values.</li>
+open <code>ui::show</code> arg may feed a live attribute part (see <em>Live attributes</em>),
+but not a <code>font=$p</code> stem, which takes the slot’s compile-time value, nor a
+quad’s <code>color=</code>.</li>
 <li>An <code>image</code> whose texture is a string-valued variable is rejected — string
 variables are not yet reactive sources; use integer variables with
 <code>source { switch }</code>.</li>

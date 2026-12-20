@@ -1,6 +1,35 @@
 # devlog
 
-## v0.0.2 Highlights
+## 2026-12-20: v0.0.3 is Out with our store and Linux support
+
+### Store and publishing
+
+- `advc login` and `advc publish`: Games can now be published to the store;
+- Store supports only free games for now. As we prepare all the legalities for selling and paying out creators.
+
+### Linux port
+
+- `advc` now compiles ON linux and FOR linux;
+- Linux is significantly more complex than MacOs, so for now we only support X11 (XCB) and Pipewire.
+
+### Internal improvements
+
+- More robust saving file;
+- Much better semantic checks when compiling.
+
+### Language-visible changes:
+
+  - $$ engine values, with $$none as the empty value;
+  - Numbers do not convert: 0 is an integer, 0.0 a float and 1s a duration;
+  - A concreteness rule: every type in code the game runs must be decided;
+  - An unused ui parameter is an error.
+
+### Improved UI engine
+
+- More clear signals semantics;
+- Each UI instance is cached and invalidated automatically when any of its captured values change.
+
+## 2026-11-23: v0.0.2 Highlights
 
 - Save files now survive new builds.
 
@@ -31,7 +60,7 @@ The remap row: `remap b3 to a3` means a save parked at old block b3 (the deleted
 
 - `say` is folded into the `talk` command.
 
-## 2026-11-05 - 0.0.1 · Hello
+## 2026-11-05: 0.0.1 - Hello
 
 Hello,
 

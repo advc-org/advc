@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-a369f19e.js";
+            window.path_to_searchindex_js = "searchindex-b5e54cbf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-ac15305f.js"></script>
@@ -244,8 +244,8 @@ exit
 <p>The ESC overlay is a <code>ui</code> block the engine ships with every game — dimmed,
 with three items a grid renders from the engine’s options:</p>
 <pre><code class="language-advc">ui optionsMenu
-    quad color=0,0,0,0.3
-    grid items=$options cols=1 anchor=center padding=20
+    quad color=0.0,0.0,0.0,0.3
+    grid items=$$options cols=1 anchor=center padding=20
         text $item.label click=$item.callback
 </code></pre>
 <p><code>save</code> / <code>load</code> write and restore <strong>all</strong> dynamic state — variables, open

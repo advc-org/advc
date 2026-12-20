@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-a369f19e.js";
+            window.path_to_searchindex_js = "../searchindex-b5e54cbf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-ac15305f.js"></script>
@@ -192,7 +192,9 @@ import ../voices
 path relative to the importing file; with <code>../</code> it reaches the parent folder.</li>
 <li>The imported file’s items (funcs, vars, <code>ui</code> blocks, …) join the game; an
 import declares nothing by itself.</li>
-<li>Imports are followed recursively; a cycle stops the build.</li>
+<li>Imports are followed recursively, and each file is read once however many
+files import it. Cycles are legal: two files may import each other, and each
+sees what the other declares. <em>(test: <code>tests/cmds/import-cycle</code>)</em></li>
 </ul>
 <h2 id="var--the-games-state"><a class="header" href="#var--the-games-state"><code>var</code> — the game’s state</a></h2>
 <pre><code class="language-advc">var crime
@@ -223,7 +225,7 @@ verb TalkTo
 </code></pre>
 <p>The engine prelude declares <code>Look</code>, <code>Pick</code> and <code>TalkTo</code>; a game can declare
 more (<code>verb Pull</code>, <code>verb Close</code>). A verb’s name appears in the
-<code>$verbs</code> grid [source(../reactive-ui.md#grid–a-list-of-items) and — when a verb-item
+<code>$$verbs</code> grid [source(../reactive-ui.md#grid–a-list-of-items) and — when a verb-item
 on an actor is clicked — the engine runs the function named
 <code>&lt;Verb&gt;_&lt;Actor&gt;</code>; the menu label is <code>&lt;lowercased verb&gt;&lt;Actor&gt;</code>. Which actor
 answers to which verb is decided by <code>enableVerbs &lt;Verb&gt;…</code> on the actor
@@ -239,9 +241,8 @@ are <code>&lt;culture&gt; "&lt;text&gt;"</code> lines (<code>en</code> first —
 may carry more). Referenced by name — from a <code>ui</code> <code>text</code> element, an <code>option</code>
 menu item, or as a <code>$</code> value — the culture’s text is shown.</p>
 <p>Because <code>str</code>s are values that cross calls, quoted text cannot stand in for
-one:</p>
-<pre><code class="language-text">error: `str` values are looked up by name; quoted text shows nothing — declare `str &lt;name&gt;` with this text and pass its name
-</code></pre>
+one: a <code>str</code> is passed by its name, and a quoted string where one is read is
+a type error <em>(test: <code>tests/ui/ui-bad-arg-text</code>)</em>.</p>
 <p>The compiler scans every string in the game (quoted literals and <code>str</code>
 blocks) for its non-ASCII characters and baked fonts carry exactly those
 glyphs — see <a href="./assets-fonts.html">Assets &amp; fonts</a>.</p>
@@ -279,7 +280,7 @@ the engine writes through the commands (<code>if inventory::key</code>, a <code>
 <code>if inventory::papers pos=…</code> panel, <code>wait var</code> in a test script). Only
 declared items are readable; <code>inventory::add</code> of an undeclared name (the
 lazy form above) has no <code>inventory::&lt;name&gt;</code> bool.</li>
-<li>a [grid(../reactive-ui.md#grid–a-list-of-items) with <code>items=$inventoryItems</code> renders the
+<li>a [grid(../reactive-ui.md#grid–a-list-of-items) with <code>items=$$inventoryItems</code> renders the
 held items; <code>$item.image</code> is the icon; <code>$item.callback</code> is the item’s
 <code>click=&lt;func&gt;</code>; a template click gets <code>$2</code> = the item’s declaration index.</li>
 </ul>

@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-a369f19e.js";
+            window.path_to_searchindex_js = "../searchindex-b5e54cbf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-ac15305f.js"></script>
@@ -232,19 +232,25 @@ var crime
     var clues = 0
     var done = 0        // set to 1 when the case is closed
 
+// Every actor is declared once, at the top level; `select` creates it on
+// first use.
+actor background
+actor deskPapers
+actor detective
+
 func crimeScene
-    actor background, pos 0 0, z 0, image 0 0 0 room_bg, enable, mouse::over false
+    select background, pos 0 0, z 0.0, image 0 0 0 room_bg, enable, mouse::over false
 
     // An invisible hotspot: its image's solid pixels are the click target.
-    actor deskPapers, pos 174 156, z 1.5, image 0 0 0 desk_papers, enable
+    select deskPapers, pos 174 156, z 1.5, image 0 0 0 desk_papers, enable
         mouse::area "image0"
-        mouse::click clickPapers
+        mouse::click clickPapers button=$$left
 
-    actor detective, pos 60 340, z 3, walkat officewalk walkDetective,
+    select detective, pos 60 340, z 3.0, walkat officewalk walkDetective,
         pose poseDetective, mouse::over false
         image 0 -36 -156 det_stand_e
-        talk::color white, talk::pos 320 30
-        vel 100
+        talk::color $$white, talk::pos 320 30
+        vel 100.0
         enable
         inside officewalk depth scaleDetective      // the walk map drives his scale
         lipsync lips_detective
@@ -265,10 +271,10 @@ is data — named rectangles over the floor — and each rect can carry numbers:
 rect</strong>, passing where he is (as 0..1 across and down the rect) and the rect’s
 first three numbers. Depth and light are then one line each:</p>
 <pre><code class="language-advc">// $1 $2 = position across / down the rect (0..1); $3 $4 $5 = the rect's args.
-func scaleDetective
+func scaleDetective $1 $2 $3 $4 $5
     $scale = 1 + ((1.15 - 1) * $2), scale $scale
 
-func lightDetective
+func lightDetective $1 $2 $3 $4 $5
     tint $3 $4 $5 600ms
 </code></pre>
 <p><code>tint</code> multiplies the actor’s colours in linear light — it <em>is</em> the room’s
@@ -335,7 +341,7 @@ conditions.</p>
                 crime::pointing = 5         // and stops lighting it
 
     // The evidence tray: whatever the player holds, in pickup order.
-    grid items=$inventoryItems cols=3 size=68,42 padding=6 pos=243,373
+    grid items=$$inventoryItems cols=3 size=68,42 padding=6 pos=243,373
         image $item.image hit=rect click=clickEvidence
 
     // One lamp per clue; they light themselves as clues mount up.

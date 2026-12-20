@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-a369f19e.js";
+            window.path_to_searchindex_js = "../searchindex-b5e54cbf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-ac15305f.js"></script>
@@ -191,13 +191,14 @@ file name without extension, <code>room_bg</code> not <code>room_bg.png</code>.<
 time — in command arguments, <code>ui</code> elements, <code>inventory</code> icons, <code>collection</code>
 icons, and values passed through <code>start</code>/<code>call</code>:</li>
 </ul>
-<pre><code class="language-text">error: unknown image `fcae`
+<pre><code class="language-text">error: expected an image, but got unknown name `fcae`
 --&gt; main.advf:6
- 4: func entry
- 5:     actor face, pos 0 0, z 0, image 0 0 0 fcae, enable
-                                                    ^^^^ not in assets/, did you mean `face`?
+5: func entry
+6:     select a, pos 10 10, image 0 0 0 fcae
+                                        ^^^^ argument 4 of command `image`: expected an image, but got unknown name `fcae`. Did you mean `face`?
+7:     enable
 </code></pre>
-<p><em>(test: <code>tests/blocks/image-bad-name</code>)</em></p>
+<p><em>(test: <code>tests/cmds/image-bad-name</code>)</em></p>
 <p>No image name is ever derived from another name; every one is written
 literally, and the compiler keeps you to the real files.</p>
 <h2 id="sounds"><a class="header" href="#sounds">Sounds</a></h2>

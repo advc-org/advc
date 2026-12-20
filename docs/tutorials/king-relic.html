@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-a369f19e.js";
+            window.path_to_searchindex_js = "../searchindex-b5e54cbf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-ac15305f.js"></script>
@@ -213,9 +213,9 @@ str c7a
 ui p7 modal=false
     $pageHead section=n7 title=t7        // ← the shared header, see below
     if book::reveal &gt;= 2 pos=500,189
-        text p7a width=640 outline=0 tint=0.034,0.016,0.007,1
+        text p7a width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
     if book::reveal &gt;= 6 pos=500,357
-        text p7d width=640 outline=0 tint=0.034,0.016,0.007,1
+        text p7d width=640 outline=0.0 tint=0.034,0.016,0.007,1.0
     if book::reveal &gt;= 99                // the choices box, last
         $choicesBox
         $choiceBar bar=choice_1 barOn=choice_1_on choice=c7a go=goDescend
@@ -236,18 +236,18 @@ one header, one choices box, one choice button.</li>
 
 ui pageHead $section $title modal=false
     if book::reveal &gt;= 1
-        text $section pos=1047,41 width=240 align=center tint=0.95,0.75,0.4,1
-        text $title  pos=455,119 width=695 align=center outline=0
-            tint=0.13,0.011,0.005,1
+        text $section pos=1047,41 width=240 align=center tint=0.95,0.75,0.4,1.0
+        text $title  pos=455,119 width=695 align=center outline=0.0
+            tint=0.13,0.011,0.005,1.0
 
 // A choice button: bar art, hover art, the choice text, the func to run,
 // and an optional page number to display.
 ui choiceBar $bar $barOn $choice $go $turn? modal=false
     button $bar click=$go hover=$barOn
-        text $choice pos=100,19 tint=1,0.95,0.85,1
-        text $turn??? pos=565,19 tint=1,0.8,0.35,1
+        text $choice pos=100,19 tint=1.0,0.95,0.85,1.0
+        text $turn??? pos=565,19 tint=1.0,0.8,0.35,1.0
 </code></pre>
-<p><code>$turn?</code> is an <strong>optional</strong> parameter: every call must bind it, and <code>turn=none</code>
+<p><code>$turn?</code> is an <strong>optional</strong> parameter: every call must bind it, and <code>turn=$$none</code>
 means “no page number”. The <code>???</code> mark means <em>drop the whole element if there
 is no value</em> — so a page-choice with a number shows it, and a special choice
 (“Open the book”) simply renders without one.</p>
@@ -333,7 +333,7 @@ keeps you honest.</p>
 <p>The side bars are reactive too. STAMINA is a number — as text plus ten hearts:</p>
 <pre><code class="language-advc">ui hud modal=false
     if hero::hp &gt;= 10 pos=290,279
-        text hero::hp tint=1,0.92,0.78,1
+        text hero::hp tint=1.0,0.92,0.78,1.0
     if hero::hp &lt; 10 pos=304,279
         text hero::hp               // a `text &lt;path&gt;` renders the live value
     image heart_empty pos=52,338

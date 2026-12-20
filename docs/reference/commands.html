@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-a369f19e.js";
+            window.path_to_searchindex_js = "../searchindex-b5e54cbf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-ac15305f.js"></script>
@@ -186,25 +186,86 @@ specification of those commands. Scripts and blocks are
 [Reactive UI(../reactive-ui.md); sounds and images on disk are
 <a href="./assets-fonts.html">Assets &amp; fonts</a>.</p>
 <h2 id="actor--a-thing-on-screen"><a class="header" href="#actor--a-thing-on-screen"><code>actor</code> — a thing on screen</a></h2>
-<pre><code class="language-advc">actor background, pos 0 0, z 0, image 0 0 0 room_bg, enable, mouse::over false
+<p>An actor is <strong>declared once</strong>, at the top level of any file, and <strong>used</strong> with
+<code>select</code>:</p>
+<pre><code class="language-advc">actor background
+actor deskPapers
+actor detective
 
-actor deskPapers, pos 174 156, z 1.5, image 0 0 0 desk_papers, enable
-    mouse::area "image0"
-    mouse::click clickPapers
+func crimeScene
+    select background, pos 0 0, z 0.0, image 0 0 0 room_bg, enable, mouse::over false
 
-actor detective, pos 60 340, z 3, walkat officewalk walkDetective,
-    pose poseDetective, mouse::over false
-    image 0 -36 -156 det_stand_e
-    talk::color white, talk::pos 320 30
-    vel 100
-    enable
-    inside officewalk depth scaleDetective
-    lipsync lips_detective
+    select deskPapers, pos 174 156, z 1.5, image 0 0 0 desk_papers, enable
+        mouse::area "image0"
+        mouse::click clickPapers button=$$left
+
+    select detective, pos 60 340, z 3.0, walkat officewalk walkDetective,
+        pose poseDetective, mouse::over false
+        image 0 -36 -156 det_stand_e
+        talk::color $$white, talk::pos 320 30
+        vel 100.0
+        enable
+        inside officewalk depth scaleDetective
+        lipsync lips_detective
 </code></pre>
-<p>One line: <code>actor &lt;name&gt;, &lt;properties…&gt;</code> (comma-separated), then indented
-sub-commands that configure it further. Actors may also be declared <em>anywhere
-a command is</em> (in a running script or an anim frame): the line creates the
-actor and applies the properties.</p>
+<p><code>actor &lt;name&gt;</code> at the top level (no body) defines the name. It exists only
+while compiling: it fixes the actor’s id and makes the name checkable, so
+<code>select detectiv</code> is a located compile error with a “did you mean”. A name
+may be declared once; actors have their own namespace (an actor and a <code>func</code>
+may share a name).</p>
+<p>An actor argument must resolve — in the semantic graph — to an <code>actor</code>
+declaration the file can see (its own, or one in a file it <code>import</code>s). The
+compiler searches the graph for the actor and tells you what to change:</p>
+<pre><code class="language-text">error: actor `hero` is not visible here
+--&gt; other.advf:2
+2:     select hero, pos 1 1
+              ^^^^ there is an actor named `hero` (shared.advf:1), but this file cannot reach it — add `import shared` to this file to use it
+</code></pre>
+<p>Import cycles are legal, so the advice is the same when the declaring file
+already imports this one; when the name is something else (<code>`box` is a func, not an actor</code>) it says so. When
+several files share actors, declare them in one small file (the games use
+<code>actors.advf</code>) and <code>import</code> it.</p>
+<p><strong>Scene vars follow the same rule.</strong> A <code>var</code> is visible to the files that
+import the file declaring it; reading or writing <code>hero::hp</code> anywhere else is a
+compile error that says what to do:</p>
+<pre><code class="language-text">error: var `hero::hp` is not visible here
+--&gt; other.advf:2
+2:     hero::hp = 3
+       ^^^^^^^^ there is a var named `hero::hp` (shared.advf:2), but this file cannot reach it — add `import shared` to this file to use it
+</code></pre>
+<p>Import cycles are legal, so the advice is the same when the declaring file
+already imports this one. Games keep their vars in one <code>state.advf</code>.
+A var no file declares is an error too — reading or writing, <code>switch</code>, <code>if</code>,
+<code>when</code> arm or assignment alike (a read used to fall back to 0 silently, and a
+write created the var):</p>
+<pre><code class="language-text">error: expected an integer, but got unknown name `crime::verbs`
+--&gt; main.advf:8
+8:     switch crime::verbs
+              ^^^^^^^^^^^^ expected an integer, but got unknown name `crime::verbs`. Did you mean `crime::verb`?
+</code></pre>
+<p>A path is one name, whichever of its parts is wrong: <code>ghost::hp</code>, <code>crim::verb</code>
+and <code>crime::verbs</code> are each reported once, at the whole path, and the
+suggestion is the whole declared path.</p>
+<p>A bare name is a var path of one segment: in a condition, an operand or a
+<code>switch</code> selector, <code>coin</code> is checked exactly like <code>a::b</code> (declared, visible,
+did-you-mean). Only <code>$</code> names (arguments, locals, <code>ui</code> parameters), the
+engine’s <code>$$</code> values (<code>$$flipx</code>, <code>$$cyan</code>, <code>$$left</code>) and the words in
+<code>ui</code>-attribute positions (<code>width=wide</code>) are not vars.</p>
+<p><em>(tests: <code>tests/cmds/var-not-imported</code>, <code>var-not-imported-cycle</code>, <code>tests/blocks/var-read-typo</code>, <code>var-read-unknown</code>, <code>var-read-ui-if-typo</code>, <code>var-read-bare-*</code>, <code>var-bare-ok</code>, <code>var-write-*</code>)</em></p>
+<p><strong>Names are unique across everything</strong>: actors, funcs, vars, anims, strs, uis,
+engine commands and the files in <code>assets/</code> (images, fonts, walk maps, sounds)
+share one namespace. <code>actor officer</code> next to <code>assets/officer.png</code> is a
+compile error (<code>duplicate `actor/image` `officer` </code>) — name the file
+<code>officer_img.png</code> instead.</p>
+<p><em>(tests: <code>tests/cmds/actor-wrong-kind</code>, <code>actor-wrong-kind-asset</code>,
+<code>actor-not-imported</code>, <code>actor-not-imported-cycle</code>, <code>tests/blocks/name-*-dup</code>)</em></p>
+<p><code>select &lt;name&gt;, &lt;properties…&gt;</code> (comma-separated, then indented sub-commands)
+makes the actor the target of the commands that follow and applies the
+properties. <strong>The actor is created lazily</strong>: the first <code>select</code> (or
+<code>camera::follow</code>) that names it allocates it with default state; every later
+mention reuses the same actor. A declared actor that no script ever names
+costs no memory at run time. <code>select</code> works <em>anywhere a command is</em> (in a
+running script or an anim frame).</p>
 <p>An actor’s images live in numbered <strong>layers</strong>: <code>image &lt;n&gt; &lt;dx&gt; &lt;dy&gt; &lt;image&gt;</code>
 installs image <code>n</code> at a pixel offset from the actor’s position; <code>noimage &lt;n&gt;</code>
 clears it. Sprites, props, mouth and blink layers — all on one actor. An
@@ -218,24 +279,25 @@ clears it. Sprites, props, mouth and blink layers — all on one actor. An
 </thead>
 <tbody>
 <tr><td><code>pos &lt;x&gt; &lt;y&gt;</code></td><td>Position in canvas pixels.</td></tr>
-<tr><td><code>z &lt;number&gt;</code></td><td>Draw order: the integer part is the layer (<code>z 4.5</code> draws between layer 4 and 5), the fraction orders within it. Valid <code>z 0</code> up to <code>z 9</code>:</td></tr>
+<tr><td><code>z &lt;float&gt;</code></td><td>Draw order: the integer part is the layer (<code>z 4.5</code> draws between layer 4 and 5), the fraction orders within it. A <code>z</code> is a float: valid <code>z 0.0</code> up to <code>z 9.9</code>:</td></tr>
 </tbody>
 </table>
 </div>
 <pre><code class="language-text">error: `z` value out of range
 --&gt; main.advf:4
- 3: func entry
- 4:     z 10
-         ^^ `z 10` is out of range
+2: // must be rejected at compile time with an annotated error, not silently skipped.
+3: func entry
+4:     z 10.0
+         ^^^^ `z 10.0` is out of range
 
-hint: use `z 0` up to `z 9` — the integer part of `z` is the render layer, the fractional part orders within it.
+hint: write `z 0.0` up to `z 9.9` — the integer part of `z` is the render layer, the fractional part orders within it.
 </code></pre>
-<p><em>(test: <code>tests/blocks/z-out-of-range</code>)</em> |
+<p><em>(test: <code>tests/cmds/z-out-of-range</code>)</em> |
 | <code>enable</code> | Make the actor active and visible. |
 | <code>hud</code> | Screen space — the camera never pans this actor (portraits, bars). |
 | <code>enableVerbs &lt;Verb&gt;…</code> | Which verbs apply to this actor (see <a href="./top-level.html#verb--declaring-interaction-verbs">Top-level › verbs</a>). |
 | <code>mouse::over &lt;Bool&gt;</code> | Whether the mouse may hover it. |
-| <code>vel &lt;number&gt;</code> | Walk speed, px per second. |</p>
+| <code>vel &lt;float&gt;</code> | Walk speed, px per second. |</p>
 <h3 id="sub-commands"><a class="header" href="#sub-commands">Sub-commands</a></h3>
 <div class="table-wrapper">
 <table>
@@ -245,12 +307,12 @@ hint: use `z 0` up to `z 9` — the integer part of `z` is the render layer, the
 <tbody>
 <tr><td><code>image &lt;n&gt; &lt;dx&gt; &lt;dy&gt; &lt;image&gt; [&lt;transform&gt;]</code> / <code>noimage &lt;n&gt;</code></td><td>Install / clear an image layer; the optional trailing transform mirrors / rotates / scales the image (see <a href="#image-transforms">Image transforms</a>).</td></tr>
 <tr><td><code>mouse::area "&lt;imageName&gt;"</code></td><td>Set the live hitbox: the named image layer’s pixels are the click area.</td></tr>
-<tr><td><code>mouse::click &lt;func&gt;</code></td><td>Run <code>&lt;func&gt;</code> when clicked (`button=&lt;left</td></tr>
+<tr><td><code>mouse::click &lt;func&gt; button=&lt;$$left|$$right&gt;</code></td><td>Run <code>&lt;func&gt;</code> when clicked with that button, e.g. <code>mouse::click onAlt button=$$right</code>.</td></tr>
 <tr><td><code>walkat &lt;map&gt; &lt;walkFunc&gt;</code></td><td>Give the actor a walk map (<code>assets/&lt;map&gt;.json</code>) and a walk-cycle function.</td></tr>
 <tr><td><code>walkto &lt;x&gt; &lt;y&gt;</code></td><td>Walk there along the map (async: <code>wait walkto …</code>).</td></tr>
 <tr><td><code>pose &lt;func&gt;</code></td><td>An arrival-pose function (<code>$1</code> = last step’s direction).</td></tr>
 <tr><td><code>tint &lt;r&gt; &lt;g&gt; &lt;b&gt; [&lt;duration&gt;]</code></td><td>Multiply the actor’s colours — see below.</td></tr>
-<tr><td><code>scale &lt;number&gt;</code></td><td>Multiply the actor’s rendered size — see below.</td></tr>
+<tr><td><code>scale &lt;float&gt;</code></td><td>Multiply the actor’s rendered size — see below.</td></tr>
 <tr><td><code>inside &lt;map&gt; &lt;rect&gt; &lt;func&gt;</code></td><td>Run <code>&lt;func&gt;</code> every frame the actor stands in a rect — see below.</td></tr>
 <tr><td><code>lipsync &lt;func&gt;</code></td><td>Bind the lip-sync function <code>talk</code> runs per viseme.</td></tr>
 <tr><td><code>talk::color &lt;colorName&gt;</code> / <code>talk::pos &lt;x&gt; &lt;y&gt;</code></td><td>Where and how this actor’s <code>talk</code> captions draw.</td></tr>
@@ -260,12 +322,12 @@ hint: use `z 0` up to `z 9` — the integer part of `z` is the render layer, the
 </div>
 <h2 id="tint-and-scale"><a class="header" href="#tint-and-scale"><code>tint</code> and <code>scale</code></a></h2>
 <p><code>tint &lt;r&gt; &lt;g&gt; &lt;b&gt;</code> multiplies the selected actor’s colours, on every image
-layer: <code>1</code> leaves a channel as painted, <code>0.5</code> halves its light, above <code>1</code>
-brightens it. It is in linear light, like lighting — put a character in a
+layer (each a float): <code>1.0</code> leaves a channel as painted, <code>0.5</code> halves its light,
+above <code>1.0</code> brightens it. It is in linear light, like lighting — put a character in a
 dark corner with <code>tint 0.4 0.4 0.45</code>. With a duration, <code>tint 0.7 0.4 0.45 600ms</code> moves there from the colour <em>now shown</em> over that time. Asking for a
 colour already being faded to changes nothing — so an <code>inside</code> function can
 call <code>tint</code> every frame without restarting the fade.</p>
-<p><code>scale &lt;number&gt;</code> multiplies the actor’s rendered size around its position.</p>
+<p><code>scale &lt;float&gt;</code> multiplies the actor’s rendered size around its position.</p>
 <p>Both combine with the actor itself: they act on the <strong>currently selected</strong>
 actor — <code>select &lt;name&gt;</code> first (below).</p>
 <h2 id="image-transforms"><a class="header" href="#image-transforms">Image transforms</a></h2>
@@ -278,14 +340,14 @@ only the pixels move). A directional character therefore needs its east art
 only; the west views re-reference it mirrored:</p>
 <pre><code class="language-advl">anim det_walk_w
     duration 1
-        image 0 -36 -156 det_walk_e_0 flipx
+        image 0 -36 -156 det_walk_e_0 $$flipx
         noimage 1
     ...
 </code></pre>
-<p>Two written forms: a bare sugar word, and a quoted chain of functions (the
+<p>Two written forms: a <code>$$</code> value, and a quoted chain of functions (the
 comma and/or space separated list composes exactly like a CSS <code>transform</code>
 list — the <em>last</em> function applies to the sprite’s own space first):</p>
-<pre><code class="language-advl">image 0 0 0 box flipx
+<pre><code class="language-advl">image 0 0 0 box $$flipx
 image 0 0 0 box "rotate(90deg)"
 image 1 244 302 bottle "rotate(20deg) translate(4px, -6px)"
 image 3 60 220 sign "skewX(-12deg) scale(0.95)"
@@ -302,8 +364,8 @@ image 3 60 220 sign "skewX(-12deg) scale(0.95)"
 <tr><td><code>skew(ax[, ay])</code> / <code>skewX</code> / <code>skewY</code></td><td>Shear, <code>deg</code></td></tr>
 <tr><td><code>matrix(a, b, c, d, e, f)</code></td><td>Full affine, CSS column pairs</td></tr>
 <tr><td><code>matrix3(a … i)</code></td><td>A <em>raw</em> 3×3 — the last row included</td></tr>
-<tr><td><code>flipx</code>, <code>flipy</code></td><td>≡ <code>scaleX(-1)</code> / <code>scaleY(-1)</code></td></tr>
-<tr><td><code>rot45</code> … <code>rot315</code> (45° steps)</td><td>≡ <code>rotate(NNdeg)</code></td></tr>
+<tr><td><code>$$flipx</code>, <code>$$flipy</code></td><td>≡ <code>scaleX(-1)</code> / <code>scaleY(-1)</code></td></tr>
+<tr><td><code>$$rot45</code> … <code>$$rot315</code> (45° steps)</td><td>≡ <code>rotate(NNdeg)</code></td></tr>
 </tbody>
 </table>
 </div>
@@ -316,7 +378,10 @@ sampler is nearest-neighbor), and a <code>matrix3</code> with a <em>non-affine</
 renders through a perspective divide — the engine shows whatever you write,
 but a degenerate last row (<code>0 0 0</code>) draws nothing and makes the image
 unclickable.</p>
-<p><em>(tests: <code>tests/blocks/image-transform</code>, <code>tests/blocks/image-transform-bad</code>)</em></p>
+<p>A bare word is a name, not text, so <code>image 0 0 0 box flipx</code> is an unknown
+name; write <code>$$flipx</code> or the quoted <code>"flipx"</code>.</p>
+<p><em>(tests: <code>tests/blocks/image-transform</code>, <code>tests/blocks/image-transform-bad</code>,
+<code>tests/blocks/image-transform-bare-word</code>)</em></p>
 <h2 id="inside--the-walk-map-drives-behavior"><a class="header" href="#inside--the-walk-map-drives-behavior"><code>inside</code> — the walk map drives behavior</a></h2>
 <p>A walk map (<code>assets/&lt;map&gt;.json</code>) is named rectangles over the floor, each
 optionally carrying numbers:</p>
@@ -338,10 +403,10 @@ light zones should cover the whole floor.</p>
     inside officewalk lightDoor lightDetective
     inside officewalk lightWindow lightDetective
 
-func scaleDetective
+func scaleDetective $1 $2 $3 $4 $5
     $scale = 1 + ((1.15 - 1) * $2), scale $scale
 
-func lightDetective
+func lightDetective $1 $2 $3 $4 $5
     tint $3 $4 $5 600ms
 </code></pre>
 <h2 id="select--the-active-actor"><a class="header" href="#select--the-active-actor"><code>select</code> — the active actor</a></h2>
@@ -360,7 +425,7 @@ camera::pan 320 0 1s        // move there over 1s (async: wait camera::pan …)
 <p>Without <code>camera::bounds</code>, the world is the canvas and the camera never moves.
 World-space actors (any without <code>hud</code>), walk maps, <code>inside</code> rects and <code>walkto</code>
 targets are all in world pixels; clicks are converted to world pixels for
-world actors and walking. <code>camera::follow none</code> stops following; the follow
+world actors and walking. <code>camera::follow $$none</code> (or no argument) stops following; the follow
 scroll is the half-screen step: past 4/5 of the view the room slides right,
 before 1/5 it slides left (0.6 s, eased).</p>
 <h2 id="the-mouse"><a class="header" href="#the-mouse">The mouse</a></h2>
@@ -374,7 +439,7 @@ before 1/5 it slides left (0.6 s, eased).</p>
 <tr><td><code>mouse::active [&lt;Bool&gt;]</code></td><td><code>false</code> ignores the player’s clicks on actors, the floor (no walking) and non-modal panels — a cutscene holds the world; the pointer stays. Modal panels and open option menus stay clickable; no argument means <code>true</code>.</td></tr>
 <tr><td><code>mouse::over &lt;Bool&gt;</code></td><td>(on an actor) hover on/off.</td></tr>
 <tr><td><code>mouse::area &lt;image&gt;</code></td><td>(on an actor) the click hitbox.</td></tr>
-<tr><td><code>mouse::click &lt;func&gt;</code></td><td>(on an actor) the click handler.</td></tr>
+<tr><td><code>mouse::click &lt;func&gt; button=&lt;$$left|$$right&gt;</code></td><td>(on an actor) the click handler.</td></tr>
 </tbody>
 </table>
 </div>
